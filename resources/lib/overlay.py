@@ -3,6 +3,9 @@
 import xbmcaddon
 import xbmcgui
 
+from resources.lib.log import ADDON_ID
+from resources.lib.skin_fonts import ensure_generated
+
 THEME_COLORS = {
     0: {  # Golden Hour
         'accent': 'FFF5A623',
@@ -91,8 +94,10 @@ def create_chapter_overlay(parsed_name):
     closing it (via overlay.close()) when the display duration expires
     or a new chapter starts.
     """
-    addon = xbmcaddon.Addon("service.chapternotify")
-    addon_path = addon.getAddonInfo("path")
+    addon = xbmcaddon.Addon(ADDON_ID)
+    # KODI-FONT-WORKAROUND (kodi#28534): load the overlay from a copy whose
+    # fonts are mapped to the active skin. See skin_fonts.py DELETION GUIDE.
+    addon_path = ensure_generated(ADDON_ID)
 
     position = int(addon.getSetting("position") or "0")
     opacity = min(100, max(0, int(addon.getSetting("opacity") or "70")))
