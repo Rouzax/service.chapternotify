@@ -22,6 +22,24 @@ THEME_COLORS = {
     },
 }
 
+HOME_WINDOW_ID = 10000
+
+
+def _publish_colors(accent, accentglow, background):
+    """Put the overlay's colours on the Home window, where the skin XML reads them.
+
+    The XML reads Window(Home).Property(ChapterNotify.*), never the overlay's
+    own properties: Kodi expands a colour's $INFO without a window context, so
+    an unqualified Window.Property() is read from whichever window is on top,
+    and a redraw of the window behind the overlay (a library update during
+    playback) would leave the accent and background empty for that frame.
+    """
+    home = xbmcgui.Window(HOME_WINDOW_ID)
+    home.setProperty("ChapterNotify.Accent", accent)
+    home.setProperty("ChapterNotify.AccentGlow", accentglow)
+    home.setProperty("ChapterNotify.Background", background)
+
+
 class ChapterOverlay(xbmcgui.WindowXMLDialog):
     """Overlay that displays chapter info.
 
@@ -92,15 +110,12 @@ def create_chapter_overlay(parsed_name):
     position_key = _get_position_key(position)
     overlay.setProperty("position", position_key)
 
-    # Theme colors - accent border and separator at full opacity
+    # Theme colours (accent border and separator at full opacity) and the
+    # dark background panel at the configured opacity.
     colors = THEME_COLORS.get(theme, THEME_COLORS[0])
-    overlay.setProperty("accent", colors['accent'])
-    overlay.setProperty("accentglow", colors['accentglow'])
-
-    # Background - dark panel with configurable opacity
     alpha_hex = "{:02X}".format(int(opacity * 255 / 100))
+    _publish_colors(colors['accent'], colors['accentglow'], alpha_hex + "0D1117")
     overlay.setProperty("bgvisible", "true" if show_bg else "false")
-    overlay.setProperty("bgcolor", alpha_hex + "0D1117")
 
     if animation == 0:
         overlay.setProperty("animation", "fade")
