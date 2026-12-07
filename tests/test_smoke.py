@@ -28,7 +28,7 @@ def test_harness_imports():
     assert xbmcvfs.translatePath("special://userdata/keymaps/") == "special://userdata/keymaps/"
 
     # WindowXMLDialog stub gives functional property storage
-    dlg = xbmcgui.WindowXMLDialog()
+    dlg = xbmcgui.WindowXMLDialog("chapternotify.xml", "")
     dlg.setProperty("layout", "full")
     assert dlg.getProperty("layout") == "full"
     dlg.setProperty("track", "Ocean")

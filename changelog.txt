@@ -1,6 +1,37 @@
 Chapter Notify Changelog
 ========================
 
+v0.8.0 (2026-12-07)
+--------------------------
+New Features:
+  - The overlay adapts its fonts to the active skin. Skins that do not
+    define font10/font13/font14 (Arctic Zephyr Mod, Martian) drew the
+    track, artist and label lines all in font13; each missing anchor is
+    now mapped to the nearest font of the same weight in the skin's main
+    family. Skins that define all three (Estuary, Arctic Fuse 3) are
+    unchanged.
+
+Bug Fixes:
+  - Fixed: the accent border, separator and background panel flashing
+    empty when the window behind the overlay redraws (for example a
+    library update during playback).
+
+Internal:
+  - New resources/lib/skin_fonts.py (KODI-FONT-WORKAROUND, kodi#28534):
+    parses the skin's Font.xml (includes and $PARAM sizes too), writes a
+    font-substituted copy of the overlay XML and media to
+    addon_data/service.chapternotify/skingen, and falls back to the
+    shipped path on any failure. create_chapter_overlay loads from
+    ensure_generated(ADDON_ID).
+  - Colours are published on the Home window as ChapterNotify.Accent,
+    ChapterNotify.AccentGlow and ChapterNotify.Background; the skin XML
+    reads Window(Home).Property(ChapterNotify.*), because Kodi evaluates
+    a colour's $INFO against the topmost window.
+  - conftest stubs gain xbmc.getSkinDir and xbmc.executeJSONRPC; new
+    tests/test_skin_fonts.py and tests/test_overlay_theme.py.
+  - tests/test_smoke.py constructs WindowXMLDialog with the arguments
+    Kodi requires, so pyright passes against the Kodi stubs.
+
 v0.7.4 (2026-05-26)
 --------------------------
 Improvements:

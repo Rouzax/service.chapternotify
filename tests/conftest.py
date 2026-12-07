@@ -109,6 +109,8 @@ xbmc.getInfoLabel = MagicMock(return_value="")
 xbmc.Player = _FakePlayer
 xbmc.Monitor = MagicMock
 xbmc.sleep = MagicMock()
+xbmc.getSkinDir = MagicMock(return_value="skin.estuary")
+xbmc.executeJSONRPC = MagicMock(return_value="{}")
 
 
 # xbmcgui
