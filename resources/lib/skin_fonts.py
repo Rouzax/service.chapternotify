@@ -26,6 +26,8 @@ Logging (resources/lib/log.py):
     - skinfont.fallback (WARNING): Generation failed; using shipped path
     - skinfont.skip (DEBUG): Skin Font.xml unreadable or oversized; using
       shipped path
+    - skinfont.bad_id (WARNING): Invalid addon id; using shipped path
+    - skinfont.error (ERROR): Unexpected failure; using shipped path
 """
 from __future__ import annotations
 
@@ -52,8 +54,8 @@ from resources.lib import log
 # name is dropped (never mapped), which both blocks markup/action injection and
 # guarantees the generated XML stays well-formed (so the fallback invariant holds).
 _VALID_FONT_NAME = re.compile(r"^[A-Za-z0-9_.]{1,64}\Z")  # bounded length: a
-# multi-KB font name would be spliced into every <font> occurrence (font10 is
-# used 48x), amplifying the generated tree to tens of MB from a sub-cap input.
+# multi-KB font name would be spliced into every <font> occurrence, amplifying
+# the generated tree far past the input cap.
 # Real skin fontsets are a few KB; cap input to avoid a flat-XML resource bomb.
 _MAX_FONT_XML_BYTES = 512 * 1024
 
@@ -415,7 +417,7 @@ def cache_key(skin_id: str, skin_version: str, fontset: str,
     """Stable identity for a generated set (invalidates on any component change).
 
     Includes the skin Font.xml mtime so a hand-edited or forked skin font file
-    invalidates the cache without a per-open full content hash (TRADEOFF-1), a
+    invalidates the cache without a per-open full content hash, a
     digest of the shipped windows so a window added or changed without a
     version bump is not served from a set built before it, and
     _MAPPING_REVISION so a set built by an older build_font_map is redone.
@@ -573,7 +575,7 @@ def _try_lock(lock_path: str) -> Optional[int]:
     also proceeding. This closes the common same-stale-lock race, but not
     every interleaving: if a concurrent reclaimer already recreated a fresh
     lock by the time this rename runs, the rename can move that fresh file
-    instead (MERGED-8, rated LOW). Even then the final O_EXCL create below
+    instead. Even then the final O_EXCL create below
     still refuses to steal a lock another racer just created, so the worst
     outcome is a redundant build (PID-unique temps, idempotent output), never
     corruption or a broken dialog."""
@@ -633,7 +635,7 @@ def _swap_into_place(tmp: str, out_base: str) -> None:
     There is a sub-millisecond window between the first rename (out_base ->
     .old) and the second (tmp -> out_base) where out_base does not exist. A
     dialog whose load happens to land in that window can fail to construct
-    (the accepted MERGED-6 case); it does NOT silently fall back to the
+    (an accepted, rare case); it does NOT silently fall back to the
     shipped path, since a reader that already holds out_base as its
     scriptPath does not re-consult ensure_generated at load time. The
     fallback-to-shipped behavior applies to the NEXT call into
