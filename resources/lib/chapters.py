@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Rouzax
 import re
+
 import xbmc
 import xbmcvfs
+
 from resources.lib import log
 
 
@@ -27,6 +29,11 @@ def get_current_chapter():
 
     if count <= 1:
         return None
+
+    # Kodi hands strings over with surrogateescape, so a byte that is not valid
+    # UTF-8 arrives as a lone surrogate, and passing one back into any Kodi API
+    # crashes Kodi. Restore the raw bytes and replace the invalid ones.
+    name = name.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
 
     return {"chapter": chapter, "count": count, "name": name}
 
@@ -101,13 +108,16 @@ def _ebml_id(b, p):
     if c & 0x80:
         return c, 1
     if c & 0x40:
-        if p + 1 >= len(b): return None, 0
+        if p + 1 >= len(b):
+            return None, 0
         return (c << 8) | b[p + 1], 2
     if c & 0x20:
-        if p + 2 >= len(b): return None, 0
+        if p + 2 >= len(b):
+            return None, 0
         return (c << 16) | (b[p + 1] << 8) | b[p + 2], 3
     if c & 0x10:
-        if p + 3 >= len(b): return None, 0
+        if p + 3 >= len(b):
+            return None, 0
         return (c << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3], 4
     return None, 0
 
@@ -121,28 +131,35 @@ def _ebml_sz(b, p):
     if c & 0x80:
         v, w = c & 0x7F, 1
     elif c & 0x40:
-        if p + 1 >= len(b): return None, 0
+        if p + 1 >= len(b):
+            return None, 0
         v, w = ((c & 0x3F) << 8) | b[p + 1], 2
     elif c & 0x20:
-        if p + 2 >= len(b): return None, 0
+        if p + 2 >= len(b):
+            return None, 0
         v, w = ((c & 0x1F) << 16) | (b[p + 1] << 8) | b[p + 2], 3
     elif c & 0x10:
-        if p + 3 >= len(b): return None, 0
+        if p + 3 >= len(b):
+            return None, 0
         v, w = ((c & 0x0F) << 24) | (b[p + 1] << 16) | (b[p + 2] << 8) | b[p + 3], 4
     elif c & 0x08:
-        if p + 4 >= len(b): return None, 0
+        if p + 4 >= len(b):
+            return None, 0
         v = ((c & 0x07) << 32) | (b[p + 1] << 24) | (b[p + 2] << 16) | (b[p + 3] << 8) | b[p + 4]
         w = 5
     elif c & 0x04:
-        if p + 5 >= len(b): return None, 0
+        if p + 5 >= len(b):
+            return None, 0
         v = ((c & 0x03) << 40) | (b[p + 1] << 32) | (b[p + 2] << 24) | (b[p + 3] << 16) | (b[p + 4] << 8) | b[p + 5]
         w = 6
     elif c & 0x02:
-        if p + 6 >= len(b): return None, 0
+        if p + 6 >= len(b):
+            return None, 0
         v = ((c & 0x01) << 48) | (b[p + 1] << 40) | (b[p + 2] << 32) | (b[p + 3] << 24) | (b[p + 4] << 16) | (b[p + 5] << 8) | b[p + 6]
         w = 7
     elif c & 0x01:
-        if p + 7 >= len(b): return None, 0
+        if p + 7 >= len(b):
+            return None, 0
         v = (b[p + 1] << 48) | (b[p + 2] << 40) | (b[p + 3] << 32) | (b[p + 4] << 24) | (b[p + 5] << 16) | (b[p + 6] << 8) | b[p + 7]
         w = 8
     else:
@@ -532,6 +549,15 @@ def read_mkv_chapter_tags(filepath):
     Returns {} if the file cannot be read or has no CrateDig chapter tags.
     """
     if not filepath or not filepath.lower().endswith(".mkv"):
+        return {}
+
+    try:
+        filepath.encode("utf-8")
+    except UnicodeEncodeError:
+        # xbmcvfs.File crashes Kodi on a path holding lone surrogates, and a
+        # path with the bytes replaced names a different file.
+        log.warning("MKV tags: path is not valid UTF-8, tags not read",
+                    event="mkv.tags.path_invalid", file=filepath)
         return {}
 
     def _read(fh, n):

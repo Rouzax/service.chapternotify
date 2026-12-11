@@ -6,18 +6,14 @@ Kodi expands a colour's $INFO without a window context, so an unqualified
 Window.Property() is read from whichever window is on top. When something
 redraws the window behind the overlay (a library update during playback),
 the accent and background would come back empty for that frame.
+test_window_xml.py checks that the XML reads them from there.
 """
-import re
-from pathlib import Path
 from unittest.mock import patch
 
 import xbmcgui
 
 from resources.lib.overlay import THEME_COLORS, create_chapter_overlay
 from tests.test_overlay_create import _fake_addon, _parsed
-
-SKIN_XML = (Path(__file__).resolve().parent.parent
-            / "resources/skins/default/1080i/chapternotify.xml")
 
 
 def _create(**settings):
@@ -38,16 +34,3 @@ def test_unknown_theme_falls_back_to_golden_hour():
     _create(theme="9")
     home = xbmcgui.Window(10000)
     assert home.getProperty("ChapterNotify.Accent") == THEME_COLORS[0]["accent"]
-
-
-def test_skin_colours_never_read_the_topmost_window():
-    text = SKIN_XML.read_text(encoding="utf-8")
-    colours = re.findall(r'colordiffuse="([^"]*)"', text)
-    colours += re.findall(
-        r"<(?:textcolor|shadowcolor|focusedcolor|disabledcolor)>([^<]*)<", text)
-    assert colours
-    for value in colours:
-        assert "Window.Property(" not in value, value
-        assert re.fullmatch(
-            r"[0-9A-Fa-f]{8}|\$INFO\[Window\(Home\)\.Property\(ChapterNotify\.[A-Za-z]+\)\]",
-            value), value

@@ -5,6 +5,7 @@ __pycache__/
 *.pyd
 .Python
 *.so
+.coverage
 .pytest_cache/
 
 # IDE
@@ -27,12 +28,14 @@ _temp/
 
 # Implementation plans (development only)
 docs/plans/
+docs/superpowers/
 
 # Claude Code
 CLAUDE.md
 .claude/
 .claudeignore
 .mcp.json
+.superpowers/
 .worktrees/
 
 # Local dev notes

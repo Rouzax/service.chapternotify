@@ -49,4 +49,6 @@ def _log(message, level, **kwargs):
         line = "{} {} | {}".format(PREFIX, message, pairs)
     else:
         line = "{} {}".format(PREFIX, message)
-    xbmc.log(line, level)
+    # Paths and info labels can carry lone surrogates for bytes that are not
+    # valid UTF-8, and xbmc.log crashes Kodi on those.
+    xbmc.log(line.encode("utf-8", "replace").decode("utf-8"), level)
