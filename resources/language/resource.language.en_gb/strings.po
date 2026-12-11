@@ -225,28 +225,12 @@ msgctxt "#32112"
 msgid "Both"
 msgstr ""
 
-msgctxt "#32120"
-msgid "Yellow"
-msgstr ""
-
-msgctxt "#32121"
-msgid "Red"
-msgstr ""
-
-msgctxt "#32122"
-msgid "Green"
-msgstr ""
-
-msgctxt "#32123"
-msgid "Blue"
-msgstr ""
-
 msgctxt "#32151"
 msgid "Auto: notifications appear on chapter change for the library paths above. Manual: notifications appear only when you press the configured key (works for any media with chapters, not just the library paths). Both: combines Auto and Manual."
 msgstr ""
 
 msgctxt "#32152"
-msgid "Type the Kodi keyboard tag your remote sends when you press the button you want to use. Examples: f1, yellow, p, browser_back. To find what your remote sends, enable Kodi debug logging and watch kodi.log for 'Keyboard' events while pressing the button. Only lowercase letters, digits, and underscores are accepted. The binding is scoped to fullscreen video so it will not interfere with menu navigation."
+msgid "Type the Kodi keyboard tag your remote sends when you press the button you want to use. Examples: f1, yellow, p, browser_back. To find what your remote sends, enable Kodi debug logging and watch kodi.log for 'Keyboard' events while pressing the button. Only lowercase letters, digits, and underscores are accepted. The binding is global, so it replaces whatever Kodi normally does with that key; pick one you do not use elsewhere."
 msgstr ""
 
 msgctxt "#32153"

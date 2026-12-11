@@ -4,13 +4,15 @@
 """Tests for chapters.py parsing logic and player._resolve_chapter_name."""
 from unittest.mock import patch
 
-from resources.lib.chapters import (
-    parse_chapter_name, _build_formatted_name,
-    _find_seekhead_positions,
-    _CHAPTERS_ID_BYTES, _TAGS_ID_BYTES, _SEEKHEAD_ID_BYTES,
-)
 from resources.lib import player as player_mod
-
+from resources.lib.chapters import (
+    _CHAPTERS_ID_BYTES,
+    _SEEKHEAD_ID_BYTES,
+    _TAGS_ID_BYTES,
+    _build_formatted_name,
+    _find_seekhead_positions,
+    parse_chapter_name,
+)
 
 # ---------------------------------------------------------------------------
 # parse_chapter_name

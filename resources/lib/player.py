@@ -1,12 +1,17 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Rouzax
 import time
+
 import xbmc
 import xbmcaddon
 import xbmcgui
+
 from resources.lib import keymap, log
-from resources.lib.chapters import (get_current_chapter, parse_chapter_name,
-                                    read_mkv_chapter_tags)
+from resources.lib.chapters import (
+    get_current_chapter,
+    parse_chapter_name,
+    read_mkv_chapter_tags,
+)
 from resources.lib.overlay import create_chapter_overlay
 
 MODE_AUTO = 0

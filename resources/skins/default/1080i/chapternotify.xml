@@ -33,7 +33,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>150</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -41,7 +41,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>154</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -69,7 +69,7 @@
                     <top>62</top>
                     <width>640</width>
                     <height>2</height>
-                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">common/line_fade.png</texture>
+                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">chapternotify/line_fade.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -123,7 +123,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>120</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -131,7 +131,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>124</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -159,7 +159,7 @@
                     <top>62</top>
                     <width>640</width>
                     <height>2</height>
-                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">common/line_fade.png</texture>
+                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">chapternotify/line_fade.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -194,7 +194,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>80</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -202,7 +202,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>84</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -236,7 +236,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>150</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -244,7 +244,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>154</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -272,7 +272,7 @@
                     <top>62</top>
                     <width>640</width>
                     <height>2</height>
-                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">common/line_fade.png</texture>
+                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">chapternotify/line_fade.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -326,7 +326,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>120</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -334,7 +334,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>124</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -362,7 +362,7 @@
                     <top>62</top>
                     <width>640</width>
                     <height>2</height>
-                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">common/line_fade.png</texture>
+                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">chapternotify/line_fade.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -397,7 +397,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>80</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -405,7 +405,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>84</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -439,7 +439,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>150</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -447,7 +447,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>154</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -475,7 +475,7 @@
                     <top>62</top>
                     <width>640</width>
                     <height>2</height>
-                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">common/line_fade.png</texture>
+                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">chapternotify/line_fade.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -529,7 +529,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>120</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -537,7 +537,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>124</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -565,7 +565,7 @@
                     <top>62</top>
                     <width>640</width>
                     <height>2</height>
-                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">common/line_fade.png</texture>
+                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">chapternotify/line_fade.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -600,7 +600,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>80</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -608,7 +608,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>84</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -642,7 +642,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>150</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -650,7 +650,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>154</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -678,7 +678,7 @@
                     <top>62</top>
                     <width>640</width>
                     <height>2</height>
-                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">common/line_fade.png</texture>
+                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">chapternotify/line_fade.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -732,7 +732,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>120</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -740,7 +740,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>124</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -768,7 +768,7 @@
                     <top>62</top>
                     <width>640</width>
                     <height>2</height>
-                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">common/line_fade.png</texture>
+                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">chapternotify/line_fade.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -803,7 +803,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>80</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -811,7 +811,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>84</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -845,7 +845,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>150</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -853,7 +853,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>154</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -881,7 +881,7 @@
                     <top>62</top>
                     <width>640</width>
                     <height>2</height>
-                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">common/line_fade.png</texture>
+                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">chapternotify/line_fade.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -935,7 +935,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>120</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -943,7 +943,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>124</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -971,7 +971,7 @@
                     <top>62</top>
                     <width>640</width>
                     <height>2</height>
-                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">common/line_fade.png</texture>
+                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">chapternotify/line_fade.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -1006,7 +1006,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>80</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -1014,7 +1014,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>84</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -1048,7 +1048,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>150</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -1056,7 +1056,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>154</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -1084,7 +1084,7 @@
                     <top>62</top>
                     <width>640</width>
                     <height>2</height>
-                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">common/line_fade.png</texture>
+                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">chapternotify/line_fade.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -1138,7 +1138,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>120</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -1146,7 +1146,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>124</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -1174,7 +1174,7 @@
                     <top>62</top>
                     <width>640</width>
                     <height>2</height>
-                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">common/line_fade.png</texture>
+                    <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.AccentGlow)]">chapternotify/line_fade.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
@@ -1209,7 +1209,7 @@
                     <top>0</top>
                     <width>700</width>
                     <height>80</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">common/white_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Background)]">chapternotify/white_rounded.png</texture>
                 </control>
                 <control type="image">
                     <visible>String.IsEqual(Window.Property(bgvisible),true)</visible>
@@ -1217,7 +1217,7 @@
                     <top>-2</top>
                     <width>704</width>
                     <height>84</height>
-                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">common/border_rounded.png</texture>
+                    <texture border="12" colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">chapternotify/border_rounded.png</texture>
                 </control>
                 <control type="label">
                     <left>30</left>
