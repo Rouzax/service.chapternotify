@@ -1,0 +1,9 @@
+# Structurally synced with script.easymovie/.github/ISSUE_TEMPLATE/config.yml. Keep parallel.
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://github.com/Rouzax/service.chapternotify#readme
+    about: How to set up and use Chapter Notify, including the trigger key and troubleshooting.
+  - name: Kodi forum thread
+    url: https://forum.kodi.tv/showthread.php?tid=385354
+    about: Questions, help with setup, and general discussion.

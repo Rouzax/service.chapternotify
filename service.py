@@ -8,7 +8,7 @@ if __name__ == "__main__":
         log.init()
         log.info("Service starting", event="service.start")
 
-        from resources.lib.player import ChapterPlayer, ChapterMonitor
+        from resources.lib.player import ChapterMonitor, ChapterPlayer
         player = ChapterPlayer()
         monitor = ChapterMonitor(player)
         log.info("Service started", event="service.ready")

@@ -4,7 +4,6 @@ from unittest.mock import patch
 
 from resources.lib import keymap
 
-
 # ----- normalize_key -----
 
 def test_normalize_key_lowercases():

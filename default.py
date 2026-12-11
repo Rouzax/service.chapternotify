@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Rouzax
 import sys
+
 import xbmc
 
 if __name__ == "__main__":
@@ -11,6 +12,7 @@ if __name__ == "__main__":
         # Lightweight signal to running service - no resources.lib imports
         # to keep cold-start cost minimal (~50-100ms).
         import time
+
         import xbmcgui
         xbmcgui.Window(10000).setProperty(
             "chapternotify.trigger",
@@ -18,8 +20,7 @@ if __name__ == "__main__":
         )
 
     elif action == "remove_keymap":
-        from resources.lib import keymap
-        from resources.lib import log
+        from resources.lib import keymap, log
         log.init()
         import xbmcgui
         if keymap.is_installed():

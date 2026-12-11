@@ -46,9 +46,12 @@ The overlay appears for a configurable duration, then slides or fades away. Any 
 
 ## Installation
 
-1. Download the latest zip from [Releases](https://github.com/Rouzax/service.chapternotify/releases)
-2. In Kodi: **Settings → Add-ons → Install from zip file**
-3. Configure your library paths in addon settings
+Two ways to install. Pick whichever fits how you want updates delivered:
+
+- **[Rouzax Repository](https://github.com/Rouzax/repository.rouzax/releases)** *(recommended)*: install the repository zip once, then install Chapter Notify from **Install from repository > Rouzax Repository**. Kodi updates it automatically on every stable release.
+- **[GitHub releases](https://github.com/Rouzax/service.chapternotify/releases)** (manual): download the `service.chapternotify-vX.Y.Z.zip`, then **Settings > Add-ons > Install from zip file**. Use this for pre-releases or a specific version.
+
+After installing, open the addon settings and set at least one library path. In the default Auto mode nothing appears until you do.
 
 ---
 
@@ -57,14 +60,18 @@ The overlay appears for a configurable duration, then slides or fades away. Any 
 | Setting | Default | Description |
 |---------|---------|-------------|
 | Library paths (1-3) | - | Folders to monitor for chapter notifications |
-| Trigger mode | Auto | Auto, Manual, or Both (see below) |
-| Trigger key | f1 | Kodi keyboard tag the remote sends to summon the overlay (Manual/Both only) |
-| Display duration | 10 seconds | How long the overlay stays on screen |
+| Trigger: Mode | Auto | Auto, Manual, or Both (see below) |
+| Trigger: Button | f1 | Kodi keyboard tag the remote sends to summon the overlay (Manual/Both only) |
+| Remove keymap binding | - | Deletes the trigger key binding the addon installed |
+| Display duration | 10 seconds | How long the overlay stays on screen (3-15 seconds) |
 | Animation style | Slide | Fade or slide transitions |
 | Position | Top left | Where the overlay appears |
 | Background opacity | 70% | Transparency of the dark panel (0-100%) |
 | Theme | Ultraviolet | Color theme for accent border and separator |
 | Show background | On | Toggle the panel background on/off |
+| Show record label | On | Show the label line when the chapter name includes a `[Label]`; off shrinks the overlay to two lines |
+| Test overlay | - | Shows a sample overlay so you can check your display settings |
+| Debug logging | Off | Writes detailed `[ChapterNotify]` lines to the Kodi log |
 
 ---
 
@@ -85,7 +92,7 @@ You can choose how the chapter overlay is summoned in **Settings > General > Tri
 
 ### Configuring the trigger key
 
-The **Trigger key** setting takes a Kodi keyboard tag (e.g. `f1`, `yellow`, `p`, `browser_back`, `e`). The default is `f1`, which is reliably free in Kodi 21 and works on any keyboard. For programmable remotes (Logitech Harmony, Flirc, etc.) you can pick any key your remote can send, then configure your remote to send that key.
+The **Button** setting takes a Kodi keyboard tag (e.g. `f1`, `yellow`, `p`, `browser_back`, `e`). The default is `f1`, which is reliably free in Kodi 21 and works on any keyboard. For programmable remotes (Logitech Harmony, Flirc, etc.) you can pick any key your remote can send, then configure your remote to send that key.
 
 **Common options:**
 - `f1`, `f2`, `f3`, `f4`, `f5`, `f6`, `f7`, `f12` - F-keys with no default Kodi bindings (always safe)
@@ -108,6 +115,22 @@ When you select Manual or Both, the addon writes `userdata/keymaps/service.chapt
 The addon manages this file completely: it is rewritten whenever you change the trigger settings, removed when you switch back to Auto-only mode, and the **Remove keymap binding** button in settings deletes it on demand. The addon never reads, modifies, or interferes with any other keymap file in `userdata/keymaps/`.
 
 **Before downgrading** to v0.5.1 or uninstalling the addon, click **Remove keymap binding** to avoid leaving an orphaned binding behind. (v0.5.1's `default.py` does not understand the `show` action, so an orphaned binding would silently do nothing - annoying but not destructive.)
+
+---
+
+## Quick Links
+
+- **[Report a Bug](https://github.com/Rouzax/service.chapternotify/issues/new/choose)**
+- **[Kodi Forum Thread](https://forum.kodi.tv/showthread.php?tid=385354)**
+- **[Changelog](changelog.txt)**
+
+---
+
+## Support
+
+Building tools that solve my own problems and sharing them in the hope they solve yours too. If Chapter Notify has saved you from pausing a set to look up a track, a coffee is always welcome.
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/O0W221GBUG)
 
 ---
 
