@@ -1,6 +1,34 @@
 Chapter Notify Changelog
 ========================
 
+v0.8.1 (2026-12-11)
+--------------------------
+Bug Fixes:
+  - Fixed: Kodi crashing on a file path or chapter name that is not valid
+    UTF-8. Kodi hands such bytes to Python as lone surrogates and does not
+    check the NULL PyUnicode_AsUTF8 returns for them, so passing the string
+    back (xbmc.log, setProperty, xbmcvfs.File) crashed Kodi. Chapter names now
+    get U+FFFD for invalid bytes, log lines are always encodable, and MKV tags
+    are not read from a path that is not valid UTF-8 (the overlay then shows
+    the chapter name Kodi reports).
+  - Fixed: a skin could replace the overlay's textures. Kodi looks a texture up
+    in the active skin first, so the generic media/common/ names could resolve
+    to the skin's file. They now live in media/chapternotify/.
+  - Fixed: addon.xml <news> exceeded the 1500 characters the Kodi metadata
+    schema allows, which failed kodi-addon-checker.
+  - Fixed: the trigger key's help text said the binding only applies in
+    fullscreen video; it is global.
+
+Internal:
+  - Removed the unused textures white.png and menu.png and the unused colour
+    button strings.
+  - Added a Validate workflow, pre-commit hooks, pinned dev tools, Dependabot
+    and issue forms, matching EasyTV and EasyMovie.
+  - Added the Kodi forum thread link to addon.xml, the README and the issue
+    chooser.
+  - New tests for addon.xml, changelog headers, overlay XML structure and
+    invalid UTF-8 handling.
+
 v0.8.0 (2026-12-07)
 --------------------------
 New Features:
