@@ -1,6 +1,18 @@
 Chapter Notify Changelog
 ========================
 
+v0.8.2 (2026-12-13)
+--------------------------
+Improvements:
+  - Added fanart.jpg (1920x1080), declared in addon.xml, so Kodi's add-on
+    browser shows background art for Chapter Notify.
+
+Internal:
+  - New docs/art/build_art.py renders the fanart, the README banner and the
+    GitHub social preview from one frame per chapter of a festival set.
+    The frames and fonts it reads stay out of the repository.
+  - The README screenshot is a real Kodi 21 capture of the overlay.
+
 v0.8.1 (2026-12-11)
 --------------------------
 Bug Fixes:

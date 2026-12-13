@@ -1,3 +1,5 @@
+![Chapter Notify: See what's playing. Every chapter.](docs/assets/banner.png)
+
 # Chapter Notify
 
 **See what's playing. Every chapter.**
