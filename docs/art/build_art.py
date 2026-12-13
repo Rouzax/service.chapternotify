@@ -13,7 +13,7 @@ docs/assets/banner.png (1600x400, the README and forum banner) and
 docs/assets/social-preview.png (1280x640; GitHub has no API for it, so upload
 it by hand under Settings > General > Social preview).
 
-All three show the same picture beside the icon and the tagline: one festival
+All three show the same picture beside the name and the tagline: one festival
 set as a wall of frames, one per chapter in playing order, running off to the
 right in perspective and dimmed. A few chapters are lit in the accent and
 tagged with their track, and the chapter playing is a large tile holding the
@@ -63,8 +63,6 @@ INK = (16, 12, 30)
 BACKDROP = (10, 9, 16)
 WHITE = (246, 246, 248)
 GREY = (150, 148, 162)
-TAGLINE = ("SEE WHAT'S PLAYING.", "EVERY CHAPTER.")
-SUBLINE = "ARTIST, TRACK AND LABEL THE MOMENT A NEW TRACK STARTS"
 
 # The chapter playing, its overlay as Chapter Notify shows it, and the
 # chapters lit with their track.
@@ -265,32 +263,28 @@ def _card(canvas: Image.Image, fonts: Fonts, x: int, y: int, width: int) -> None
         draw.point((x + 24 * scale + i, y + 56 * scale), fill=tuple(round(p + (g - p) * fade * 0.8) for p, g in zip(PANEL, GLOW)))
 
 
-def _icon(canvas: Image.Image, size: int, x: int, y: int) -> None:
-    """Lighten keeps the icon's glow and drops its black background into the canvas."""
-    icon = Image.open(os.path.join(ROOT, "icon.png")).convert("RGB")
-    icon = icon.resize((size, size), Image.Resampling.LANCZOS)
-    canvas.paste(ImageChops.lighter(canvas.crop((x, y, x + size, y + size)), icon), (x, y))
-
-
-def _stacked(canvas: Image.Image, fonts: Fonts, x: int, y: int, size: int, icon: int) -> None:
-    """Icon above the tagline, one phrase per line: the fanart and social preview."""
+def _brand(canvas: Image.Image, fonts: Fonts, x: int, y: int, size: int, stacked: bool, tag: int) -> None:
+    """The name as a two-tone wordmark in the icon's display font, large
+    enough to read at a glance, with the tagline under it."""
     draw = ImageDraw.Draw(canvas)
-    _icon(canvas, icon, x - int(icon * 0.1), y)
-    y += int(icon * 0.95)
     font = fonts.big(size)
-    for i, line in enumerate(TAGLINE):
-        draw.text((x, y), line, font=font, fill=ACCENT if i == len(TAGLINE) - 1 else WHITE, anchor="lt")
-        y += int(size * (0.92 if i < len(TAGLINE) - 1 else 1.08))
-    sub = fonts.small(int(size * 0.26))
-    for line in ("ARTIST, TRACK AND LABEL", "THE MOMENT A NEW TRACK STARTS"):
-        draw.text((x + 2, y), line, font=sub, fill=GREY, anchor="lt")
-        y += int(size * 0.32)
+    if stacked:
+        draw.text((x, y), "CHAPTER", font=font, fill=WHITE, anchor="lt")
+        y += round(size * 0.86)
+        draw.text((x, y), "NOTIFY", font=font, fill=ACCENT, anchor="lt")
+    else:
+        draw.text((x, y), "CHAPTER", font=font, fill=WHITE, anchor="lt")
+        draw.text((x + draw.textlength("CHAPTER ", font=font), y), "NOTIFY", font=font, fill=ACCENT, anchor="lt")
+    y += round(size * 0.86) + round(tag * 0.35)
+    draw.text((x + round(size * 0.02), y), "SEE WHAT'S PLAYING.", font=fonts.small(tag), fill=WHITE, anchor="lt")
+    draw.text((x + round(size * 0.02) + draw.textlength("SEE WHAT'S PLAYING. ", font=fonts.small(tag)), y),
+              "EVERY CHAPTER.", font=fonts.small(tag), fill=GREY, anchor="lt")
 
 
 def fanart(frames: dict[int, str], playing: str, fonts: Fonts) -> None:
     wall = _wall(frames, playing, fonts, 8, 5, 240, (4, 1), 3, dim=0.3)
     canvas = _scene((1920, 1080), wall, [(0.30, 0.10), (1.06, -0.06), (1.06, 1.06), (0.30, 0.90)], (0.27, 0.30))
-    _stacked(canvas, fonts, 110, 250, 120, 200)
+    _brand(canvas, fonts, 110, 300, 230, True, 46)
     _card(canvas, fonts, 1030, 215, 740)
     canvas.save(os.path.join(ROOT, "fanart.jpg"), "JPEG", quality=88, optimize=True)
 
@@ -298,7 +292,7 @@ def fanart(frames: dict[int, str], playing: str, fonts: Fonts) -> None:
 def social_preview(frames: dict[int, str], playing: str, fonts: Fonts) -> None:
     wall = _wall(frames, playing, fonts, 8, 5, 220, (4, 1), 3, dim=0.32)
     canvas = _scene((1280, 640), wall, [(0.38, 0.08), (1.06, -0.08), (1.06, 1.08), (0.38, 0.92)], (0.36, 0.26))
-    _stacked(canvas, fonts, 60, 95, 80, 135)
+    _brand(canvas, fonts, 60, 175, 150, True, 31)
     _card(canvas, fonts, 690, 118, 500)
     canvas.save(os.path.join(ASSETS, "social-preview.png"), optimize=True)
 
@@ -306,12 +300,7 @@ def social_preview(frames: dict[int, str], playing: str, fonts: Fonts) -> None:
 def banner(frames: dict[int, str], playing: str, fonts: Fonts) -> None:
     wall = _wall(frames, playing, fonts, 5, 3, 200, (3, 0), 2, dim=0.36)
     canvas = _scene((1600, 400), wall, [(0.47, 0.10), (0.985, 0.02), (0.985, 0.98), (0.47, 0.90)], (0.45, 0.12))
-    draw = ImageDraw.Draw(canvas)
-    _icon(canvas, 200, 30, 100)
-    font = fonts.big(80)
-    draw.text((250, 102), TAGLINE[0], font=font, fill=WHITE)
-    draw.text((250, 180), TAGLINE[1], font=font, fill=ACCENT)
-    draw.text((253, 272), SUBLINE, font=fonts.small(24), fill=GREY)
+    _brand(canvas, fonts, 70, 118, 132, False, 36)
     _card(canvas, fonts, 1040, 40, 400)
     canvas.save(os.path.join(ASSETS, "banner.png"), optimize=True)
 
