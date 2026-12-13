@@ -1,6 +1,22 @@
 Chapter Notify Changelog
 ========================
 
+v0.8.3 (2026-12-13)
+--------------------------
+Improvements:
+  - The three messages the Remove keymap binding button shows are now in
+    strings.po, so they can be translated.
+
+Internal:
+  - Changes asked for by the Kodi repository's add-on review: keymap.sync()
+    reads the Trigger mode and key settings itself, so the setting that
+    decides each write to userdata/keymaps sits in the same file as the
+    write; service.py and default.py are two-line entry points calling
+    resources/lib/service_main.py and resources/lib/actions.py; the test
+    overlay waits with waitForAbort; Addon() no longer passes its own id;
+    the empty <language> element is gone.
+  - New tests for the actions and the service loop; coverage floor 59 -> 61.
+
 v0.8.2 (2026-12-13)
 --------------------------
 Improvements:
