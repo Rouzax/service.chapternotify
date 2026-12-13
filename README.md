@@ -48,9 +48,10 @@ The overlay appears for a configurable duration, then slides or fades away. Any 
 
 ## Installation
 
-Two ways to install. Pick whichever fits how you want updates delivered:
+Three ways to install. Pick whichever fits how you want updates delivered:
 
-- **[Rouzax Repository](https://github.com/Rouzax/repository.rouzax/releases)** *(recommended)*: install the repository zip once, then install Chapter Notify from **Install from repository > Rouzax Repository**. Kodi updates it automatically on every stable release.
+- **Kodi add-on repository** *(recommended)*: Chapter Notify is in Kodi's own repository, so there is nothing else to install first. In Kodi, open **Settings > Add-ons > Search**, search for `Chapter Notify` and install it. Kodi updates it automatically.
+- **[Rouzax Repository](https://github.com/Rouzax/repository.rouzax/releases)**: install the repository zip once, then install Chapter Notify from **Install from repository > Rouzax Repository**. Kodi updates it automatically, and new versions arrive here as soon as they are released, before they pass Kodi's own review.
 - **[GitHub releases](https://github.com/Rouzax/service.chapternotify/releases)** (manual): download the `service.chapternotify-vX.Y.Z.zip`, then **Settings > Add-ons > Install from zip file**. Use this for pre-releases or a specific version.
 
 After installing, open the addon settings and set at least one library path. In the default Auto mode nothing appears until you do.
