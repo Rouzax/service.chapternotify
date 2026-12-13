@@ -23,7 +23,7 @@ omit = ["*/__pycache__/*", "tests/*"]
 # change cannot silently lose ground. Raise it when a change earns more; never
 # lower it to make a run pass. Only bites where coverage is requested (CI),
 # so the pre-push hook stays fast.
-fail_under = 59
+fail_under = 61
 
 [tool.vulture]
 paths = ["resources/lib"]

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Rouzax
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from resources.lib import keymap
 
@@ -175,27 +175,64 @@ def test_remove_noop_when_missing(tmp_path):
         ebi.assert_not_called()
 
 
+# ----- parse_mode -----
+
+def test_parse_mode_reads_integer_values():
+    assert keymap.parse_mode("1") == keymap.MODE_MANUAL
+    assert keymap.parse_mode("2") == keymap.MODE_BOTH
+
+
+def test_parse_mode_falls_back_to_auto():
+    assert keymap.parse_mode("") == keymap.MODE_AUTO
+    assert keymap.parse_mode(None) == keymap.MODE_AUTO
+    assert keymap.parse_mode("manual") == keymap.MODE_AUTO
+
+
 # ----- sync -----
+
+def _sync(mode, key):
+    """Run keymap.sync with the Trigger mode and key settings set to these values."""
+    settings = {"trigger_mode": str(mode), "trigger_key": key}
+    addon = MagicMock()
+    addon.getSetting.side_effect = settings.__getitem__
+    with patch.object(keymap.xbmcaddon, "Addon", return_value=addon):
+        keymap.sync()
+
+
+def test_sync_unreadable_settings_count_as_auto(tmp_path):
+    p1, p2 = _patch_keymap_dir(str(tmp_path))
+    (tmp_path / "service.chapternotify.xml").write_text("<keymap></keymap>")
+    with p1, p2, patch("xbmc.executebuiltin"):
+        _sync("", "")
+        assert not (tmp_path / "service.chapternotify.xml").exists()
+
+
+def test_sync_empty_key_installs_default(tmp_path):
+    p1, p2 = _patch_keymap_dir(str(tmp_path))
+    with p1, p2, patch("xbmc.executebuiltin"):
+        _sync(1, "")
+        content = (tmp_path / "service.chapternotify.xml").read_text()
+        assert "<{}>".format(keymap.DEFAULT_KEY) in content
 
 def test_sync_auto_mode_removes_existing(tmp_path):
     p1, p2 = _patch_keymap_dir(str(tmp_path))
     (tmp_path / "service.chapternotify.xml").write_text("<keymap></keymap>")
     with p1, p2, patch("xbmc.executebuiltin"):
-        keymap.sync(mode=0, key="yellow")
+        _sync(0, "yellow")
         assert not (tmp_path / "service.chapternotify.xml").exists()
 
 
 def test_sync_auto_mode_noop_when_already_absent(tmp_path):
     p1, p2 = _patch_keymap_dir(str(tmp_path))
     with p1, p2, patch("xbmc.executebuiltin") as ebi:
-        keymap.sync(mode=0, key="yellow")
+        _sync(0, "yellow")
         ebi.assert_not_called()
 
 
 def test_sync_manual_mode_installs_when_missing(tmp_path):
     p1, p2 = _patch_keymap_dir(str(tmp_path))
     with p1, p2, patch("xbmc.executebuiltin"):
-        keymap.sync(mode=1, key="yellow")
+        _sync(1, "yellow")
         content = (tmp_path / "service.chapternotify.xml").read_text()
         assert "<yellow>" in content
 
@@ -203,7 +240,7 @@ def test_sync_manual_mode_installs_when_missing(tmp_path):
 def test_sync_both_mode_installs(tmp_path):
     p1, p2 = _patch_keymap_dir(str(tmp_path))
     with p1, p2, patch("xbmc.executebuiltin"):
-        keymap.sync(mode=2, key="red")
+        _sync(2, "red")
         content = (tmp_path / "service.chapternotify.xml").read_text()
         assert "<red>" in content
 
@@ -211,18 +248,18 @@ def test_sync_both_mode_installs(tmp_path):
 def test_sync_manual_mode_noop_when_already_correct(tmp_path):
     p1, p2 = _patch_keymap_dir(str(tmp_path))
     with p1, p2, patch("xbmc.executebuiltin"):
-        keymap.sync(mode=1, key="yellow")
+        _sync(1, "yellow")
     with p1, p2, patch("xbmc.executebuiltin") as ebi:
-        keymap.sync(mode=1, key="yellow")
+        _sync(1, "yellow")
         ebi.assert_not_called()
 
 
 def test_sync_key_change_rewrites(tmp_path):
     p1, p2 = _patch_keymap_dir(str(tmp_path))
     with p1, p2, patch("xbmc.executebuiltin"):
-        keymap.sync(mode=1, key="yellow")
+        _sync(1, "yellow")
     with p1, p2, patch("xbmc.executebuiltin") as ebi:
-        keymap.sync(mode=1, key="green")
+        _sync(1, "green")
         content = (tmp_path / "service.chapternotify.xml").read_text()
         assert "<green>" in content
         assert "<yellow>" not in content

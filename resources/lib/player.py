@@ -7,6 +7,7 @@ import xbmcaddon
 import xbmcgui
 
 from resources.lib import keymap, log
+from resources.lib.actions import TRIGGER_PROPERTY
 from resources.lib.chapters import (
     get_current_chapter,
     parse_chapter_name,
@@ -18,7 +19,6 @@ MODE_AUTO = 0
 MODE_MANUAL = 1
 MODE_BOTH = 2
 
-TRIGGER_PROPERTY = "chapternotify.trigger"
 STALE_THRESHOLD_MS = 3000
 
 
@@ -43,17 +43,12 @@ class ChapterPlayer(xbmc.Player):
             xbmcgui.Window(10000).clearProperty(TRIGGER_PROPERTY)
         except Exception:
             pass
-        keymap.sync(self._trigger_mode, self._trigger_key)
+        keymap.sync()
 
     def _load_trigger_settings(self):
-        addon = xbmcaddon.Addon("service.chapternotify")
-        try:
-            self._trigger_mode = int(addon.getSetting("trigger_mode") or "0")
-        except ValueError:
-            self._trigger_mode = MODE_AUTO
-        self._trigger_key = keymap.normalize_key(
-            addon.getSetting("trigger_key") or keymap.DEFAULT_KEY
-        )
+        addon = xbmcaddon.Addon()
+        self._trigger_mode = keymap.parse_mode(addon.getSetting("trigger_mode"))
+        self._trigger_key = keymap.normalize_key(addon.getSetting("trigger_key"))
 
     def reload_settings(self):
         """Re-read settings and reconcile keymap state. Called by ChapterMonitor
@@ -62,7 +57,7 @@ class ChapterPlayer(xbmc.Player):
         old_key = self._trigger_key
         self._load_trigger_settings()
         # Re-read duration since it can change live too
-        addon = xbmcaddon.Addon("service.chapternotify")
+        addon = xbmcaddon.Addon()
         try:
             self._duration = int(addon.getSetting("duration") or "5")
         except ValueError:
@@ -73,7 +68,7 @@ class ChapterPlayer(xbmc.Player):
             log.info("Trigger settings changed",
                      event="settings.trigger.change",
                      mode=self._trigger_mode, key=self._trigger_key)
-            keymap.sync(self._trigger_mode, self._trigger_key)
+            keymap.sync()
 
     def get_tick_interval_ms(self):
         """Adaptive tick interval: 250ms in Manual/Both for responsive button trigger,
@@ -96,7 +91,7 @@ class ChapterPlayer(xbmc.Player):
 
         log.info("Path matched, monitoring chapters", event="playback.match", file=filepath)
 
-        addon = xbmcaddon.Addon("service.chapternotify")
+        addon = xbmcaddon.Addon()
         self._duration = int(addon.getSetting("duration") or "5")
         self._current_chapter = -1
         self._playing_file = filepath
@@ -156,7 +151,7 @@ class ChapterPlayer(xbmc.Player):
                           event="overlay.error", error=str(e))
 
     def _matches_configured_path(self, filepath):
-        addon = xbmcaddon.Addon("service.chapternotify")
+        addon = xbmcaddon.Addon()
         for key in ("path1", "path2", "path3"):
             path = addon.getSetting(key)
             log.debug("Checking path setting", event="path.check", key=key, configured=path)
