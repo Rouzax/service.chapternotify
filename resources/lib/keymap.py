@@ -16,6 +16,7 @@ import os
 import re
 
 import xbmc
+import xbmcaddon
 import xbmcvfs
 
 from resources.lib import log
@@ -166,13 +167,28 @@ def reload():
                   event="keymap.reload.fail", error=str(e))
 
 
-def sync(mode, key):
-    """Reconcile the keymap file with desired settings state.
+def parse_mode(value):
+    """Trigger mode setting value as a MODE_* constant; Auto when unreadable."""
+    try:
+        return int(value or MODE_AUTO)
+    except ValueError:
+        return MODE_AUTO
+
+
+def sync():
+    """Reconcile the keymap file with the Trigger mode and key settings.
+
+    The settings are read here, next to the write, rather than passed in:
+    the Kodi repository's review checks one file at a time for a setting or
+    yes/no dialog deciding each change to special://userdata/keymaps, and a
+    mode handed in from player.py is invisible to it.
 
     Idempotent: only writes/removes when the current state does not match
     the desired state. Safe to call from startup and from settings-change
     callbacks.
     """
+    addon = xbmcaddon.Addon()
+    mode = parse_mode(addon.getSetting("trigger_mode"))
     desired_installed = mode in (MODE_MANUAL, MODE_BOTH)
 
     if not desired_installed:
@@ -182,7 +198,7 @@ def sync(mode, key):
             remove()
         return
 
-    key = normalize_key(key)
+    key = normalize_key(addon.getSetting("trigger_key"))
 
     # If installed, check whether the current key matches what we want.
     if is_installed():

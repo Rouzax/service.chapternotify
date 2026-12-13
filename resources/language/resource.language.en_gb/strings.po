@@ -237,3 +237,14 @@ msgctxt "#32153"
 msgid "Removes the button binding installed by this addon. Use before uninstalling the addon to avoid leaving an orphaned keymap entry."
 msgstr ""
 
+msgctxt "#32200"
+msgid "Keymap binding removed"
+msgstr ""
+
+msgctxt "#32201"
+msgid "Failed to remove keymap (see log)"
+msgstr ""
+
+msgctxt "#32202"
+msgid "No keymap binding to remove"
+msgstr ""

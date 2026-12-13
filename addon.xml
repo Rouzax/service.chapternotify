@@ -10,7 +10,6 @@
   <extension point="xbmc.addon.metadata">
     <summary lang="en_GB">Show chapter notifications during video playback</summary>
     <description lang="en_GB">Displays a styled overlay notification when a new chapter starts playing in videos from configured library folders. Designed for concert recordings and festival DJ sets with named chapters (Artist - Track [Label]). Perfect companion to CrateDigger, which embeds chapter markers from 1001Tracklists.</description>
-    <language></language>
     <platform>all</platform>
     <license>GPL-3.0-only</license>
     <forum>https://forum.kodi.tv/showthread.php?tid=385354</forum>
