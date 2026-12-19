@@ -63,6 +63,7 @@ INK = (16, 12, 30)
 BACKDROP = (10, 9, 16)
 WHITE = (246, 246, 248)
 GREY = (150, 148, 162)
+CAPTION = (136, 134, 140)
 
 # The chapter playing, its overlay as Chapter Notify shows it, and the
 # chapters lit with their track.
@@ -253,9 +254,11 @@ def _card(canvas: Image.Image, fonts: Fonts, x: int, y: int, width: int) -> None
     draw = ImageDraw.Draw(canvas)
     draw.rounded_rectangle(box, radius=int(12 * scale), fill=PANEL, outline=ACCENT, width=max(2, round(3 * scale)))
     rows = ((10, 31, WHITE), (58, 26, WHITE), (100, 21, GREY))
+    caption = fonts.text(round(21 * scale))
     for (prefix, value), (dy, size, colour) in zip(CARD, rows):
         font = fonts.text(round(size * scale))
-        draw.text((x + 24 * scale, y + (dy + 1) * scale), prefix, font=font, fill=colour)
+        baseline = y + (dy + 1) * scale + font.getmetrics()[0]
+        draw.text((x + 24 * scale, baseline), prefix, font=caption, fill=CAPTION, anchor="ls")
         draw.text((x + 124 * scale, y + (dy + 1) * scale), value, font=font, fill=colour)
     rule = round(640 * scale)
     for i in range(rule):
