@@ -106,3 +106,29 @@ def test_rows_with_two_fonts_do_not_inherit_the_skins_alignment():
         if caption.findtext("font") != value.findtext("font"):
             assert caption.findtext("aligny") == "center", name
             assert value.findtext("aligny") == "center", name
+
+
+def _position_groups():
+    """(position name, its group, the layout groups inside it)."""
+    controls = ET.parse(SKIN_DIR / "chapternotify.xml").getroot().find("controls")
+    assert controls is not None
+    for group in controls.findall("control"):
+        match = re.search(r"Property\(position\),(\w+)\)", group.findtext("visible", ""))
+        assert match
+        layouts = [c for c in group.findall("control") if c.get("type") == "group"]
+        yield match.group(1), group, layouts
+
+
+def test_bottom_positions_are_anchored_to_the_bottom():
+    # Kodi stretches a group with <bottom> but no <height> up to the top of the
+    # screen, and its content then draws from there.
+    seen = 0
+    for name, group, layouts in _position_groups():
+        if not name.startswith("bottom_"):
+            continue
+        seen += 1
+        heights = [int(layout.findtext("height", "0")) for layout in layouts]
+        assert group.findtext("bottom") == "120", name
+        assert int(group.findtext("height", "0")) == max(heights), name
+        assert [layout.findtext("bottom") for layout in layouts] == ["0"] * len(layouts), name
+    assert seen
