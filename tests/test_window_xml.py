@@ -59,3 +59,50 @@ def test_every_shipped_texture_is_used():
     used = {name for path in WINDOWS for name in _textures(path)}
     shipped = {p.relative_to(MEDIA_DIR).as_posix() for p in MEDIA_DIR.rglob("*") if p.is_file()}
     assert shipped == used
+
+
+# Pixels a caption sits below its value, per value font, so that both share a
+# baseline: centred in equal boxes, the smaller font's baseline is higher.
+_CAPTION_DROP = {"font14": 3, "font13": 2, "font10": 0}
+
+
+def _caption_pairs():
+    """Each caption control with the value control that follows it."""
+    for group in ET.parse(SKIN_DIR / "chapternotify.xml").getroot().iter("control"):
+        labels = [c for c in group.findall("control") if c.get("type") == "label"]
+        for caption, value in zip(labels, labels[1:]):
+            match = re.search(r"Property\(prefix_(\w+)\)", caption.findtext("label", ""))
+            if match:
+                yield match.group(1), caption, value
+
+
+def test_every_caption_is_paired_with_its_value():
+    pairs = list(_caption_pairs())
+    text = (SKIN_DIR / "chapternotify.xml").read_text(encoding="utf-8")
+    assert pairs
+    assert len(pairs) == text.count("Property(prefix_")
+    for name, _caption, value in pairs:
+        assert value.findtext("label") == "$INFO[Window.Property({})]".format(name)
+
+
+def test_captions_are_quieter_than_their_values():
+    for name, caption, value in _caption_pairs():
+        assert caption.findtext("font") == "font10", name
+        assert caption.findtext("textcolor") == "80FFFFFF", name
+        assert int(value.findtext("textcolor", "")[:2], 16) > 0x80, name
+
+
+def test_captions_share_their_values_baseline():
+    for name, caption, value in _caption_pairs():
+        drop = int(caption.findtext("top", "")) - int(value.findtext("top", ""))
+        assert drop == _CAPTION_DROP[value.findtext("font", "")], name
+        assert caption.findtext("height") == value.findtext("height"), name
+
+
+def test_rows_with_two_fonts_do_not_inherit_the_skins_alignment():
+    # A label without <aligny> takes the active skin's default, which is top in
+    # one skin and centre in another, and only one of them fits the offsets.
+    for name, caption, value in _caption_pairs():
+        if caption.findtext("font") != value.findtext("font"):
+            assert caption.findtext("aligny") == "center", name
+            assert value.findtext("aligny") == "center", name
