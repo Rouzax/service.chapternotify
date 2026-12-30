@@ -67,6 +67,11 @@ def _get_position_key(setting_value):
     return positions.get(setting_value, "bottom_center")
 
 
+def looks_allowed(addon) -> bool:
+    """Whether the user lets other add-ons bring their own look."""
+    return addon.getSetting("allow_looks") != "false"
+
+
 def create_chapter_overlay(parsed_name, window=None, request: Optional[Request] = None) -> Notification:
     """Show the notification for a chapter and return what shows it.
 
@@ -82,7 +87,7 @@ def create_chapter_overlay(parsed_name, window=None, request: Optional[Request] 
     if request is not None:
         position = request.position or position
         show_label = show_label if request.show_label is None else request.show_label
-        if addon.getSetting("allow_looks") != "false":
+        if looks_allowed(addon):
             look = request.look
 
     opacity = min(100, max(0, int(addon.getSetting("opacity") or "70")))

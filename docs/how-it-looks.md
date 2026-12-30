@@ -48,9 +48,10 @@ screen. **Fade** makes it appear and disappear in place.
 ## Looks from other add-ons
 
 An add-on that starts a video can show the notification in its own style for that
-video, and choose the position and how long it stays. Your settings do not change:
-every other video looks as you set it. To always see your own theme, switch off
-**Allow add-ons to change the look**.
+video, and choose the position, how long it stays and
+[whether it comes by itself](when-it-appears.md). Your settings do not change:
+every other video looks as you set it. To keep add-ons from changing the style,
+switch off **Allow add-ons to change the look**.
 
 A skin can also draw the notification itself. It then decides how it looks.
 

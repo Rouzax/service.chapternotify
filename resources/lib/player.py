@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Rouzax
 import time
-from typing import List, Optional
+from typing import List, Optional, Tuple
 
 import xbmc
 import xbmcaddon
@@ -15,7 +15,7 @@ from resources.lib.chapters import (
     read_mkv_chapter_tags,
 )
 from resources.lib.drawing import HIDE_SECONDS, ControlsGone
-from resources.lib.overlay import Notification, create_chapter_overlay
+from resources.lib.overlay import Notification, create_chapter_overlay, looks_allowed
 from resources.lib.request import Request, claim
 
 MODE_AUTO = 0
@@ -29,6 +29,10 @@ STALE_THRESHOLD_MS = 3000
 # to be, and how long to wait for it.
 _START_MARGIN = 0.5
 _START_SECONDS = 5.0
+
+# Two quick starts: the event of the first one can already find the request of
+# the second. A request claimed this shortly before a start still counts for it.
+_CLAIM_SECONDS = 5.0
 
 
 class ChapterPlayer(xbmc.Player):
@@ -52,6 +56,10 @@ class ChapterPlayer(xbmc.Player):
         self._playback_over = False
         # What another add-on asked for the video that plays.
         self._request: Optional[Request] = None
+        # The last claim: the request, its file and when. And the one that a
+        # start shortly after it may use.
+        self._claimed: Optional[Tuple[Request, str, float]] = None
+        self._carried: Optional[Tuple[Request, str]] = None
         # The time in the video to wait for, and until when.
         self._start: Optional[float] = None
         self._start_until = 0.0
@@ -108,6 +116,10 @@ class ChapterPlayer(xbmc.Player):
         replaces, and names the chapters of the new one before onAVStarted.
         """
         self._deactivate()
+        self._carried = None
+        if self._claimed is not None and time.monotonic() - self._claimed[2] < _CLAIM_SECONDS:
+            self._carried = self._claimed[:2]
+        self._claimed = None
 
     def onAVStarted(self):
         self._deactivate()
@@ -118,21 +130,34 @@ class ChapterPlayer(xbmc.Player):
 
         log.debug("Playback started", event="playback.start", file=filepath)
 
-        self._request = claim(filepath)
+        self._request = self._claim(filepath)
         if self._request is None and not self._matches_configured_path(filepath):
             log.debug("Path not monitored", event="playback.skip")
             return
 
         if self._request is None:
             log.info("Path matched, monitoring chapters", event="playback.match", file=filepath)
-        elif self._request.start is not None:
-            self._start = self._request.start + _START_MARGIN
-            self._start_until = time.monotonic() + _START_SECONDS
+        else:
+            if self._request.start is not None and self._request.automatic is not False:
+                self._start = self._request.start + _START_MARGIN
+                self._start_until = time.monotonic() + _START_SECONDS
+            if self._request.look is not None and not looks_allowed(xbmcaddon.Addon()):
+                log.info("Look of the add-on not used, the user does not allow it",
+                         event="look.not_allowed", addon=self._request.addon)
 
         self._load_duration(xbmcaddon.Addon())
         self._current_chapter = -1
         self._playing_file = filepath
         self._active = True
+
+    def _claim(self, filepath) -> Optional[Request]:
+        carried, self._carried = self._carried, None
+        request = claim(filepath)
+        if request is not None:
+            self._claimed = (request, filepath, time.monotonic())
+        elif carried is not None and carried[1] == filepath:
+            request = carried[0]
+        return request
 
     def onPlayBackStopped(self):
         if self._active:
@@ -255,7 +280,7 @@ class ChapterPlayer(xbmc.Player):
                 by_title = sum(1 for k in names if isinstance(k, str))
                 log.info("MKV chapters loaded",
                          event="mkv.chapters.loaded",
-                         by_uid=by_uid, by_title=by_title, file=filepath)
+                         by_uid=by_uid, by_title=by_title)
             cache = self._mkv_chapters.get(filepath, {})
             mkv_name = (fallback and cache.get(fallback)) or cache.get(chapter_num)
             if mkv_name:
@@ -299,7 +324,8 @@ class ChapterPlayer(xbmc.Player):
                       event="overlay.retry", error=str(e))
             return
         except Exception as e:
-            if self._request is not None and self._request.look is not None:
+            if (self._request is not None and self._request.look is not None
+                    and looks_allowed(xbmcaddon.Addon())):
                 log.warning("Look of the add-on cannot be drawn, using ours",
                             event="overlay.look", addon=self._request.addon, error=str(e))
                 self._request = self._request._replace(look=None)

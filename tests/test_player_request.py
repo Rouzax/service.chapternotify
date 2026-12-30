@@ -17,6 +17,7 @@ class _Scene:
         self.chapter = 1
         self.file = "/sets/a.mkv"
         self.folder = ""
+        self.allow = "true"
         self.request = None
         self.shown = []
         self.fail = 0
@@ -52,7 +53,7 @@ def scene():
             patch.object(player_module.keymap, "normalize_key", return_value="i"):
         made = _Scene()
         made.log = log  # type: ignore[attr-defined]
-        addon.getSetting.side_effect = lambda key: {"path1": made.folder, "duration": "10"}.get(key, "")
+        addon.getSetting.side_effect = lambda key: {"path1": made.folder, "duration": "10", "allow_looks": made.allow}.get(key, "")
         with patch.object(player_module, "create_chapter_overlay", side_effect=made.create), \
                 patch.object(player_module, "claim", side_effect=lambda playing: made.request), \
                 patch.object(player_module.time, "monotonic", side_effect=lambda: made.now), \
@@ -185,3 +186,49 @@ def test_it_looks_more_often_while_it_waits_for_the_start(scene):
     scene.position = 101.0
     scene.tick()
     assert scene.player.get_tick_interval_ms() == 1000
+
+
+def test_two_quick_starts_do_not_lose_the_request(scene):
+    # The first onAVStarted already finds the second request, because the file is the same.
+    scene.player.onPlayBackStarted()
+    scene.start(ASKED)
+    scene.player.onPlayBackStarted()
+    scene.now += 60
+    scene.start(None)
+    assert scene.tick() == [(1, ASKED)]
+
+
+def test_a_request_is_not_carried_to_another_file_or_a_later_start(scene):
+    scene.start(ASKED)
+    scene.player.onPlayBackStarted()
+    scene.start(None, "/films/b.mkv")
+    assert scene.tick() == []
+    scene.start(None)
+    assert scene.tick() == []
+    scene.start(ASKED)
+    scene.tick(6)
+    scene.player.onPlayBackStarted()
+    scene.start(None)
+    assert scene.tick() == []
+
+
+def test_it_does_not_look_more_often_for_ever(scene):
+    scene.start(ASKED._replace(start=100.0, automatic=False))
+    scene.tick(6)
+    assert scene.player.get_tick_interval_ms() == 1000
+
+
+def test_a_look_that_is_not_allowed_is_not_blamed(scene):
+    scene.allow = "false"
+    scene.start(ASKED._replace(look=MagicMock()))
+    assert "look.not_allowed" in str(scene.log.info.call_args_list)
+    scene.fail = 1
+    scene.tick()
+    scene.log.warning.assert_not_called()
+    scene.log.error.assert_called_once()
+
+
+def test_addresses_are_not_logged_at_info_for_a_request(scene):
+    scene.start(ASKED, "smb://user:pw@nas/a.mkv")
+    scene.tick()
+    assert "nas" not in str(scene.log.info.call_args_list)

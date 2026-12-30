@@ -202,7 +202,7 @@ msgid "Show the record label line when the chapter name includes a [Label] tag. 
 msgstr ""
 
 msgctxt "#32061"
-msgid "An add-on that starts a video, such as CrateDigger, can show the notification in its own style for that video. When off, your own theme is always used."
+msgid "An add-on that starts a video, such as CrateDigger, can show the notification in its own style for that video. When off, add-ons cannot change the style."
 msgstr ""
 
 msgctxt "#32100"

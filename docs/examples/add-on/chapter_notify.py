@@ -15,12 +15,17 @@ PROPERTY = "ChapterNotify.Request"
 
 
 def play(url, listitem=None, start=None):
-    """Play a video. `start` is where your add-on makes it begin, in seconds."""
-    write_request(url, start)
+    """Play a video, from `start` seconds if you give that.
+
+    Returns the id of the request, for withdraw_request().
+    """
     if listitem is None:
-        xbmc.Player().play(url)
-    else:
-        xbmc.Player().play(url, listitem)
+        listitem = xbmcgui.ListItem(path=url)
+    if start is not None:
+        listitem.setProperty("StartOffset", str(start))
+    request_id = write_request(url, start)
+    xbmc.Player().play(url, listitem)
+    return request_id
 
 
 def write_request(url, start=None):

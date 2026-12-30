@@ -39,9 +39,11 @@ def test_the_request_is_claimed_without_a_warning():
             patch.object(module.xbmc.Player, "play", create=True) as play, \
             patch.object(request_module, "load_look", side_effect=lambda folder, colors: load_look(LOOK, colors)), \
             patch.object(request_module, "log") as log:
-        module.play("smb://nas/a.mkv", start=30)
+        item = MagicMock()
+        assert module.play("smb://nas/a.mkv", item, start=30)
         request = claim("smb://nas/a.mkv")
-    play.assert_called_once_with("smb://nas/a.mkv")
+    play.assert_called_once_with("smb://nas/a.mkv", item)
+    item.setProperty.assert_called_once_with("StartOffset", "30")
     log.warning.assert_not_called()
     assert request is not None and request.look is not None
     assert (request.addon, request.start, request.position) == ("script.example", 30, "bottom_left")

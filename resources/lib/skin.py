@@ -5,7 +5,7 @@
 The names here are an interface for skins that are not ours: they are not
 removed and do not change their meaning within one interface number.
 """
-from typing import Dict
+from typing import Dict, Optional
 
 import xbmc
 import xbmcgui
@@ -17,7 +17,7 @@ DRAWN_BY_SKIN = "ChapterNotify.DrawnBySkin"
 
 _PREFIX = "ChapterNotify."
 # What a skin finds with that prefix. Interface is there while the service
-# runs, the others while there is a notification.
+# runs, Show while there is a notification. The others keep their last value.
 NAMES = ("Interface", "Show", "Position", "Layout", "Track", "Artist", "Label", "Raw",
          "Animation", "ShowBackground", "Accent", "AccentGlow", "Background")
 
@@ -48,21 +48,25 @@ class SkinDrawing:
     def __init__(self, values: Dict[str, str]) -> None:
         self._values = values
 
+    # The one the skin shows now: a late removal of an older one must not hide it.
+    _shown: Optional["SkinDrawing"] = None
+
     def show(self) -> None:
         for name, value in self._values.items():
             # Kodi crashes on a lone surrogate.
             _home().setProperty(_PREFIX + name, value.encode("utf-8", "replace").decode("utf-8"))
         # Last, so that the skin never shows it half filled.
         _home().setProperty(_PREFIX + "Show", "1")
+        SkinDrawing._shown = self
 
     def hide(self) -> None:
         """The other names stay, because the skin still shows them during its animation."""
-        _home().clearProperty(_PREFIX + "Show")
+        if SkinDrawing._shown is self:
+            _home().clearProperty(_PREFIX + "Show")
+            SkinDrawing._shown = None
 
     def remove(self) -> None:
         self.hide()
-        for name in self._values:
-            _home().clearProperty(_PREFIX + name)
 
 
 def _home():

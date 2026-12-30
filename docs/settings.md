@@ -25,7 +25,7 @@ Open **Settings > Add-ons > My add-ons**, find Chapter Notify and choose
 | **Theme** | Ultraviolet | The colour of the border and the line. [See all four](how-it-looks.md#theme) |
 | **Show background** | On | Off removes the panel and the border. |
 | **Show record label** | On | Shows the label on a third line if the chapter has one. |
-| **Allow add-ons to change the look** | On | Lets an add-on that starts a video, such as CrateDigger, use its own style for that video. Off always uses your own theme. |
+| **Allow add-ons to change the look** | On | Lets an add-on that starts a video, such as CrateDigger, use its own style for that video. When off, add-ons cannot change the style, but they can still choose the position, the duration and whether notifications appear. |
 | **Test overlay** | | Shows a sample with your saved settings. Choose **OK** first if you changed something. |
 
 ### Advanced
@@ -51,6 +51,8 @@ Check these in order:
    your button while the video plays. If a notification appears now, the folder
    is the problem: choose it again, through the same source that you play the
    video from.
+6. **Did another add-on start the video?** Look in the settings of that add-on
+   too: it can decide whether notifications appear in its videos.
 
 ### My button does nothing
 

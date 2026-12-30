@@ -5,8 +5,8 @@ in your style. You add a folder with your look and a few lines of Python.
 
 ![The example look: a dark panel with a yellow bar](../screenshots/example-look.png)
 
-The user needs no folder in Chapter Notify's settings for these videos. Your look
-applies to this one video only.
+The user needs no folder in Chapter Notify's settings for these videos. What you
+ask applies to this one video only.
 
 ## Quick start
 
@@ -64,7 +64,7 @@ you.
 |---|---|
 | `interface` | `1` |
 | `addon` | The id of your add-on. Shows up in the log. |
-| `file` | The address exactly as you give it to Kodi to play. |
+| `file` | The address of the video itself, exactly as Kodi gets it to play. If your add-on answers a `plugin://` address with `setResolvedUrl`, use the address you resolve to. |
 | `time` | The time at which you write the request, from `time.time()`. |
 
 ### Optional
@@ -90,6 +90,14 @@ track, that is still the previous one, and its name would flash by. Pass the sam
 time as `start`: Chapter Notify then waits until the video has reached it, for five
 seconds at most.
 
+`start` in the request does not make the video begin there; you do that yourself,
+for example with the property `StartOffset` of the list item. `play()` in the
+example does both:
+
+```python
+chapter_notify.play("smb://nas/Festivals/set.mkv", start=1834)
+```
+
 ### How a request is used
 
 - **One request, one playback.** Write a new one for every start, also when you
@@ -100,8 +108,8 @@ seconds at most.
   or it is too old. A login in the address and capitals in the server name make no
   difference; capitals in the path do.
 - **Take it back when the start fails.** Otherwise it can apply if the user starts
-  the same file within three minutes. `withdraw_request()` in the example only
-  removes your own.
+  the same file within three minutes. In the example, `play()` returns an id;
+  give that to `withdraw_request()`, which only removes your own request.
 - **Keep the folder of your look in place** while the video plays. Your images are
   read when they are drawn.
 
@@ -117,6 +125,7 @@ to Kodi's log and carries on:
 | The look cannot be used | The rest of the request counts, with the user's normal look. |
 
 Search `kodi.log` for `[ChapterNotify]`. `Request claimed` with `look=True` means
-that everything went well. Seeing nothing? Then the request was not read: check that
+that your request and your look were read. If the user does not allow other looks, a
+line right after it says so. Seeing nothing? Then the request was not read: check that
 `file` is exactly what you play, and switch on **Advanced > Debug logging** to see
 both addresses.

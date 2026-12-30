@@ -9,6 +9,11 @@ You find the choice in the add-on's settings, under **General > Trigger > Mode**
 | **Manual** | when you press your button | any video with chapters |
 | **Both** | in both cases | by itself in your folders, with the button in any video with chapters |
 
+!!! note "Videos you start from another add-on"
+    An add-on such as CrateDigger can ask for notifications in the videos it
+    starts. It then decides whether they come by themselves, also in Manual and
+    for videos outside your folders. Your button keeps working as you set it.
+
 A notification stays for 10 seconds and then leaves by itself. **Display >
 Display duration** changes that to anything from 3 to 15 seconds.
 

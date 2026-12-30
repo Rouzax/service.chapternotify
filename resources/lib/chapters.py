@@ -557,7 +557,7 @@ def read_mkv_chapter_tags(filepath):
         # xbmcvfs.File crashes Kodi on a path holding lone surrogates, and a
         # path with the bytes replaced names a different file.
         log.warning("MKV tags: path is not valid UTF-8, tags not read",
-                    event="mkv.tags.path_invalid", file=filepath)
+                    event="mkv.tags.path_invalid")
         return {}
 
     def _read(fh, n):
@@ -587,7 +587,7 @@ def read_mkv_chapter_tags(filepath):
         log.info("MKV tags: SeekHead parsed",
                  event="mkv.tags.seekhead",
                  ch_pos=ch_pos, tags_pos=tags_pos,
-                 secondary=len(secondary_sh), file=filepath)
+                 secondary=len(secondary_sh))
 
         # Follow secondary SeekHeads if either position is still missing
         if (ch_pos is None or tags_pos is None) and secondary_sh:
@@ -614,7 +614,7 @@ def read_mkv_chapter_tags(filepath):
                     break
             log.info("MKV tags: after secondary SeekHead",
                      event="mkv.tags.seekhead2",
-                     ch_pos=ch_pos, tags_pos=tags_pos, file=filepath)
+                     ch_pos=ch_pos, tags_pos=tags_pos)
 
         if tags_pos is None:
             log.debug("MKV tags: Tags not found",
@@ -674,11 +674,11 @@ def read_mkv_chapter_tags(filepath):
         uid_to_tags, title_map = _parse_tags_from_buf(tags_buf)
         if not uid_to_tags and not title_map:
             log.info("MKV tags: no usable tag blocks found",
-                     event="mkv.tags.blocks.empty", file=filepath)
+                     event="mkv.tags.blocks.empty")
             return {}
         log.info("MKV tags: tag blocks parsed",
                  event="mkv.tags.blocks.ok",
-                 by_uid=len(uid_to_tags), by_title=len(title_map), file=filepath)
+                 by_uid=len(uid_to_tags), by_title=len(title_map))
 
         # Build result: integer keys from UID matching, string keys as title fallback.
         # _resolve_chapter_name tries the title string key first (always present for
@@ -704,8 +704,7 @@ def read_mkv_chapter_tags(filepath):
 
         log.info("MKV tags: done",
                  event="mkv.tags.done",
-                 by_uid=len(result) - len(title_map), by_title=len(title_map),
-                 file=filepath)
+                 by_uid=len(result) - len(title_map), by_title=len(title_map))
         return result
 
     except Exception as e:

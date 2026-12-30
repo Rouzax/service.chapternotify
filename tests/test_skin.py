@@ -20,15 +20,24 @@ def test_the_published_names_are_an_interface_that_others_rely_on():
             "ShowBackground", "Accent", "AccentGlow", "Background"} <= set(skin.NAMES)
 
 
-def test_hiding_keeps_the_texts_for_the_animation_and_removing_clears_them():
+def test_the_texts_stay_after_it_is_gone_for_the_animation_of_the_skin():
     drawing = SkinDrawing({"Track": "Ocean", "Artist": "FISHER"})
     drawing.show()
     assert _properties() == {"ChapterNotify.Show": "1", "ChapterNotify.Track": "Ocean",
                              "ChapterNotify.Artist": "FISHER"}
-    drawing.hide()
-    assert _properties() == {"ChapterNotify.Track": "Ocean", "ChapterNotify.Artist": "FISHER"}
     drawing.remove()
-    assert _properties() == {}
+    assert _properties() == {"ChapterNotify.Track": "Ocean", "ChapterNotify.Artist": "FISHER"}
+
+
+def test_a_late_removal_leaves_the_next_one_alone():
+    first, second = SkinDrawing({"Track": "Ocean"}), SkinDrawing({"Track": "Losing It"})
+    first.show()
+    second.show()
+    first.hide()
+    first.remove()
+    assert _properties() == {"ChapterNotify.Show": "1", "ChapterNotify.Track": "Losing It"}
+    second.hide()
+    assert "ChapterNotify.Show" not in _properties()
 
 
 def test_a_lone_surrogate_does_not_reach_kodi():

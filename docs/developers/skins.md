@@ -56,8 +56,8 @@ All of these are properties of the Home window, with `ChapterNotify.` in front.
 | `Accent`, `AccentGlow` | The colours of the user's theme, such as `FFA78BFA` |
 | `Background` | The dark panel with the opacity the user chose |
 
-The texts stay for at least half a second after `Show` becomes empty, so keep your
-closing animation shorter than that.
+After `Show` becomes empty, the other values stay until the next notification, so
+your closing animation keeps its texts. Always use `Show` to decide whether to draw.
 
 You decide what to follow. The example ignores `Position` and is always at the
 bottom left. If you can, follow the user's choices, because the settings are still
