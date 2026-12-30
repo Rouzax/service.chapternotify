@@ -79,7 +79,15 @@ class _FakeWindow:
         return self.size[1]
 
     def addControls(self, controls):
-        self.controls.extend(controls)
+        for control in controls:
+            control.number = len(self.controls) + 3001
+            self.controls.append(control)
+
+    def getControl(self, number):
+        for control in self.controls:
+            if control.number == number:
+                return control
+        raise RuntimeError("Non-Existent Control %d" % number)
 
     def removeControls(self, controls):
         """Like Kodi, which raises when a skin reload has deleted the controls."""
@@ -116,9 +124,13 @@ class _FakeControl:
     def __init__(self, x, y, width, height):
         self.place = (x, y, width, height)
         self.calls = []
+        self.number = 0
         self.visible = True
         self.condition = ""
         self.animations = []
+
+    def getId(self):
+        return self.number
 
     def setVisible(self, visible):
         self.calls.append("setVisible")
@@ -172,6 +184,7 @@ xbmc.LOGERROR = 3
 xbmc.LOGFATAL = 4
 xbmc.executebuiltin = MagicMock()
 xbmc.getInfoLabel = MagicMock(return_value="")
+xbmc.getCondVisibility = MagicMock(return_value=True)
 xbmc.Player = _FakePlayer
 xbmc.Monitor = MagicMock
 xbmc.sleep = MagicMock()

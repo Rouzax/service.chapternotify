@@ -6,6 +6,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from resources.lib import player as player_module
+from resources.lib.drawing import ControlsGone
 from resources.lib.player import MODE_AUTO, MODE_BOTH, ChapterPlayer
 
 
@@ -133,6 +134,55 @@ def test_the_service_ending_removes_it_at_once(scene):
     scene.done.clear()
     scene.player.cleanup()
     assert scene.done == ["remove 1"]
+
+
+def test_one_that_was_lost_in_a_skin_reload_is_drawn_again(scene):
+    with patch.object(player_module, "create_chapter_overlay", side_effect=ControlsGone("no")):
+        assert scene.tick() == []
+    assert scene.tick(1) == ["show 1"]
+    assert scene.tick(1) == []
+
+
+@pytest.fixture
+def fullscreen():
+    with patch.object(player_module.xbmc, "getCondVisibility", return_value=False) as condition:
+        yield condition
+
+
+def test_nothing_is_drawn_while_the_video_is_not_fullscreen(scene, fullscreen):
+    assert scene.tick() == []
+    fullscreen.assert_called_with("Window.IsActive(fullscreenvideo)")
+
+
+def test_coming_back_within_its_time_shows_it(scene, fullscreen):
+    scene.tick()
+    fullscreen.return_value = True
+    assert scene.tick(4) == ["show 1"]
+    assert scene.tick(4.9) == []
+    assert scene.tick(0.2) == ["hide 1"]
+
+
+def test_coming_back_later_does_not(scene, fullscreen):
+    scene.tick()
+    fullscreen.return_value = True
+    assert scene.tick(5) == []
+
+
+def test_only_the_last_chapter_waits(scene, fullscreen):
+    scene.tick()
+    scene.chapter = 2
+    scene.tick(1)
+    fullscreen.return_value = True
+    assert scene.tick(1) == ["show 1"]
+    assert scene.tick(1) == []
+
+
+@pytest.mark.parametrize("event", ["onPlayBackStopped", "onPlayBackEnded"])
+def test_one_that_waits_goes_with_its_video(scene, fullscreen, event):
+    scene.tick()
+    getattr(scene.player, event)()
+    fullscreen.return_value = True
+    assert scene.tick() == []
 
 
 def test_a_failure_to_draw_is_logged_and_does_not_stop_the_service(scene):

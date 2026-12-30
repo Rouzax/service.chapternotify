@@ -8,9 +8,11 @@ import re
 import pytest
 import xbmcgui
 
+from resources.lib import drawing as drawing_module
 from resources.lib.drawing import (
     DRAWN_PROPERTY,
     VIDEO_WINDOW,
+    ControlsGone,
     Drawing,
     box_origin,
     clear_drawn,
@@ -173,6 +175,38 @@ def test_removing_takes_the_controls_away_once():
     drawing.remove()
     drawing.remove()
     assert controls() == [] and drawn() == ""
+
+
+@pytest.mark.parametrize("lost_after", range(6))
+def test_a_reload_of_the_skin_while_drawing_ends_it(monkeypatch, lost_after):
+    """Kodi has deleted the controls then, and a setter on one would crash it."""
+    window = xbmcgui.Window(VIDEO_WINDOW)
+    calls = []
+
+    def setter(name):
+        def _set(self, *args):
+            if not (name == "setVisible" and args == (False,)):
+                assert self in window.controls, "a setter on a control that is gone"
+                calls.append(name)
+            if len(calls) == lost_after:
+                window.controls.clear()
+        return _set
+    for name in ("setAnimations", "setVisibleCondition", "setVisible"):
+        monkeypatch.setattr(xbmcgui.ControlImage, name, setter(name))
+    if lost_after == 0:
+        monkeypatch.setattr(window, "addControls", lambda controls: None, raising=False)
+    with pytest.raises(ControlsGone):
+        draw(BOX, LINE)
+    assert len(calls) == lost_after
+    assert drawn() == ""
+
+
+def test_a_reload_that_follows_at_once_is_noticed(monkeypatch):
+    """Kodi can add the controls and start on the reload in one go."""
+    monkeypatch.setattr(drawing_module.xbmc, "sleep", lambda ms: controls().clear())
+    monkeypatch.setattr(xbmcgui.ControlImage, "setAnimations", lambda *args: pytest.fail("a setter"))
+    with pytest.raises(ControlsGone):
+        draw(BOX)
 
 
 def test_removing_survives_a_reload_of_the_skin():

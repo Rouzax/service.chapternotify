@@ -10,6 +10,7 @@ import os
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
+import xbmc
 import xbmcgui
 
 from resources.lib import log
@@ -25,6 +26,10 @@ HIDE_SECONDS = 0.5
 # The space that sizes in a look are in, and the room around the box in it.
 _WIDTH, _HEIGHT = 1920, 1080
 _SIDE, _TOP, _BOTTOM = 60, 60, 120
+
+# Kodi adds the controls and answers in one go with whatever it does next. If
+# that is a reload of the skin, it has not deleted them yet at that moment.
+_SETTLE_MS = 100
 
 _SHADOW = "AA000000"
 _SLIDE = 80
@@ -45,6 +50,10 @@ def clear_drawn() -> None:
     xbmcgui.Window(HOME_WINDOW).clearProperty(DRAWN_PROPERTY)
 
 
+class ControlsGone(RuntimeError):
+    """The skin was reloaded while the notification was being drawn."""
+
+
 class Drawing:
     """One notification on screen. Shown, hidden and removed once."""
 
@@ -59,6 +68,7 @@ class Drawing:
         self._fonts = fonts
         self._show_background = show_background
         self._animation = animation
+        self._in_video = window is None
         self._window = window if window is not None else xbmcgui.Window(VIDEO_WINDOW)
         self._scale = (self._window.getWidth() / _WIDTH, self._window.getHeight() / _HEIGHT)
         self._controls: List[Any] = []
@@ -68,9 +78,10 @@ class Drawing:
         self._id = "id" + os.urandom(6).hex()
         condition = "String.IsEqual(Window(Home).Property(%s),%s)" % (DRAWN_PROPERTY, self._id)
         self._animations = self._make_animations(condition)
-        self._condition = condition if window is not None else condition + " + Player.HasVideo"
+        self._condition = condition + " + Player.HasVideo" if self._in_video else condition
 
     def show(self) -> None:
+        """Raises ControlsGone when a reload of the skin came in between."""
         scrolling: List[Tuple[Any, str]] = []
         controls: List[Any] = []
         for item in self._layout.items:
@@ -92,13 +103,15 @@ class Drawing:
                 control.setVisible(False)
             self._controls = controls
             self._window.addControls(controls)
+            if self._in_video:
+                xbmc.sleep(_SETTLE_MS)
             for control, text in scrolling:
                 control.addLabel(text)
             for control in controls:
-                control.setAnimations(self._animations)
-                control.setVisibleCondition(self._condition)
+                self._alive(control).setAnimations(self._animations)
+                self._alive(control).setVisibleCondition(self._condition)
             for control in controls:
-                control.setVisible(True)
+                self._alive(control).setVisible(True)
         except Exception:
             self.remove()
             raise
@@ -121,6 +134,21 @@ class Drawing:
                 self._window.removeControls(controls)
         except RuntimeError as error:
             log.debug("Controls were already gone", event="drawing.gone", error=str(error))
+
+    def _alive(self, control: Any) -> Any:
+        """Give the control back if Kodi still has it.
+
+        addControls waits for Kodi's own thread. When that is reloading the
+        skin, the controls are gone before the call returns, and a setter
+        would crash Kodi. Only a new Window object asks Kodi: the one that
+        added the controls answers from its own list.
+        """
+        if self._in_video:
+            try:
+                xbmcgui.Window(VIDEO_WINDOW).getControl(control.getId())
+            except RuntimeError as error:
+                raise ControlsGone(str(error)) from error
+        return control
 
     @staticmethod
     def _home():

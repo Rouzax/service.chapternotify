@@ -14,7 +14,7 @@ from resources.lib.chapters import (
     parse_chapter_name,
     read_mkv_chapter_tags,
 )
-from resources.lib.drawing import HIDE_SECONDS, Drawing
+from resources.lib.drawing import HIDE_SECONDS, ControlsGone, Drawing
 from resources.lib.overlay import create_chapter_overlay
 
 MODE_AUTO = 0
@@ -37,6 +37,9 @@ class ChapterPlayer(xbmc.Player):
         # A notification whose animation out is running, and when that began.
         self._leaving: Optional[Drawing] = None
         self._leaving_since = 0.0
+        # What could not be drawn yet, and the moment it is too late for it.
+        self._waiting: Optional[dict] = None
+        self._waiting_until = 0.0
         self._playback_over = False
         self._duration = 5
         self._trigger_mode = MODE_AUTO
@@ -124,6 +127,7 @@ class ChapterPlayer(xbmc.Player):
         now = time.monotonic()
         if self._playback_over:
             self._playback_over = False
+            self._waiting = None
             self._remove_overlay()
         if self._leaving is not None and now - self._leaving_since >= HIDE_SECONDS:
             self._leaving.remove()
@@ -132,6 +136,8 @@ class ChapterPlayer(xbmc.Player):
             self._overlay.hide()
             self._leaving, self._leaving_since = self._overlay, now
             self._overlay = None
+        if self._waiting is not None:
+            self._draw_waiting()
 
         # 2. Handle manual trigger if Manual or Both mode
         if self._trigger_mode in (MODE_MANUAL, MODE_BOTH):
@@ -158,13 +164,7 @@ class ChapterPlayer(xbmc.Player):
                      chapter=chapter_num,
                      total=chapter_info["count"],
                      name=name)
-            self._remove_overlay()
-            try:
-                self._overlay = create_chapter_overlay(parsed)
-                self._overlay_show_time = time.monotonic()
-            except Exception as e:
-                log.error("Failed to show overlay",
-                          event="overlay.error", error=str(e))
+            self._show_overlay(parsed)
 
     def _matches_configured_path(self, filepath):
         addon = xbmcaddon.Addon()
@@ -210,6 +210,37 @@ class ChapterPlayer(xbmc.Player):
         # Kodi calls this for an event of the player. Windows are changed in
         # tick() only, so that there is one order of drawing and removing.
         self._playback_over = True
+
+    def _show_overlay(self, parsed):
+        """Replace what is on screen by the notification for this chapter."""
+        self._remove_overlay()
+        self._waiting = parsed
+        self._waiting_until = time.monotonic() + self._duration
+        self._draw_waiting()
+
+    def _draw_waiting(self):
+        """Draw what waits, or leave it for the next tick.
+
+        It waits while the video is not fullscreen: nobody would see it, and
+        Kodi deletes the controls when it loads the window.
+        """
+        now = time.monotonic()
+        if now >= self._waiting_until:
+            self._waiting = None
+            return
+        if not xbmc.getCondVisibility("Window.IsActive(fullscreenvideo)"):
+            return
+        try:
+            self._overlay = create_chapter_overlay(self._waiting)
+            self._overlay_show_time = time.monotonic()
+        except ControlsGone as e:
+            log.debug("Skin reloaded while drawing, trying again",
+                      event="overlay.retry", error=str(e))
+            return
+        except Exception as e:
+            log.error("Failed to show overlay",
+                      event="overlay.error", error=str(e))
+        self._waiting = None
 
     def _remove_overlay(self):
         """Take what is on screen away at once, without an animation."""
@@ -277,8 +308,6 @@ class ChapterPlayer(xbmc.Player):
                       event="manual.noinfo")
             return
 
-        self._remove_overlay()
-
         filepath = xbmc.getInfoLabel("Player.FilenameAndPath") or self._playing_file or None
         name = self._resolve_chapter_name(
             chapter_info["chapter"], filepath, chapter_info["name"])
@@ -289,15 +318,10 @@ class ChapterPlayer(xbmc.Player):
         log.info("Manual trigger: showing overlay",
                  event="manual.show",
                  chapter=chapter_info["chapter"])
-        try:
-            self._overlay = create_chapter_overlay(parsed)
-            self._overlay_show_time = time.monotonic()
-            # Sync _current_chapter so Auto-mode (in Both) does not immediately
-            # re-show the same chapter on the next tick.
-            self._current_chapter = chapter_info["chapter"]
-        except Exception as e:
-            log.error("Manual trigger: overlay failed",
-                      event="manual.error", error=str(e))
+        self._show_overlay(parsed)
+        # Sync _current_chapter so Auto-mode (in Both) does not immediately
+        # re-show the same chapter on the next tick.
+        self._current_chapter = chapter_info["chapter"]
 
 
 class ChapterMonitor(xbmc.Monitor):
