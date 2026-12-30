@@ -166,3 +166,22 @@ def test_a_look_that_cannot_be_drawn_is_replaced_by_ours_for_the_rest_of_the_vid
     assert scene.tick() == [(2, ours)]
     scene.log.warning.assert_called_once()
     scene.log.error.assert_not_called()
+
+
+def test_nothing_is_named_between_the_start_of_the_player_and_of_the_video(scene):
+    scene.start(ASKED)
+    scene.tick()
+    # The player already reports the chapter of the next video, while its request is not claimed yet.
+    scene.player.onPlayBackStarted()
+    scene.chapter = 2
+    assert scene.tick() == []
+    scene.start(ASKED)
+    assert scene.tick() == [(2, ASKED)]
+
+
+def test_it_looks_more_often_while_it_waits_for_the_start(scene):
+    scene.start(ASKED._replace(start=100.0))
+    assert scene.player.get_tick_interval_ms() == 250
+    scene.position = 101.0
+    scene.tick()
+    assert scene.player.get_tick_interval_ms() == 1000

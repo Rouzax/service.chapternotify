@@ -24,6 +24,7 @@ Built for Kodi 21+ (Omega and newer).
 - **Leaves your remote alone** - every button keeps working while the notification is on screen
 - **4 color themes and 6 positions** - with a panel you can make see-through or leave out
 - **Fade and slide animations** - and long names scroll
+- **Open to other add-ons and skins** - they can [show the notification in their own style](https://rouzax.github.io/service.chapternotify/developers/)
 - **Only in your folders** - up to 3 folders in which notifications appear by themselves
 
 ---

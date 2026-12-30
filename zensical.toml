@@ -17,6 +17,12 @@ nav = [
   { "How it looks" = "how-it-looks.md" },
   { "Videos and chapter names" = "chapter-names.md" },
   { "Settings and troubleshooting" = "settings.md" },
+  { "For developers" = [
+    { "Overview" = "developers/index.md" },
+    { "For add-ons" = "developers/add-ons.md" },
+    { "Make a look" = "developers/looks.md" },
+    { "For skins" = "developers/skins.md" },
+  ] },
 ]
 
 [project.theme]
@@ -30,6 +36,7 @@ features = [
   "content.action.edit",
   "content.code.copy",
   "navigation.footer",
+  "navigation.sections",
   "navigation.top",
   "navigation.tracking",
   "search.highlight",

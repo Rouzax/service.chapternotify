@@ -25,6 +25,7 @@ Open **Settings > Add-ons > My add-ons**, find Chapter Notify and choose
 | **Theme** | Ultraviolet | The colour of the border and the line. [See all four](how-it-looks.md#theme) |
 | **Show background** | On | Off removes the panel and the border. |
 | **Show record label** | On | Shows the label on a third line if the chapter has one. |
+| **Allow add-ons to change the look** | On | Lets an add-on that starts a video, such as CrateDigger, use its own style for that video. Off always uses your own theme. |
 | **Test overlay** | | Shows a sample with your saved settings. Choose **OK** first if you changed something. |
 
 ### Advanced

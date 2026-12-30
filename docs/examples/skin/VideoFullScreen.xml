@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Not a complete window: copy the two marked parts into your own
+     VideoFullScreen.xml. You may use and change them freely. -->
+<window>
+    <!-- Part 1: tells Chapter Notify that your skin draws the notification.
+         Replace skin.example by the id of your skin. -->
+    <onload>SetProperty(ChapterNotify.DrawnBySkin,skin.example,home)</onload>
+
+    <controls>
+        <!-- Part 2: the notification. It has no buttons, so the remote keeps
+             working. This one is always at the bottom left.
+             Every control needs an id: in this window Kodi hides the ones
+             without. Take a number that your skin does not use here. -->
+        <control type="group" id="9100">
+            <left>60</left>
+            <bottom>120</bottom>
+            <width>760</width>
+            <height>124</height>
+            <visible>String.IsEqual(Window(Home).Property(ChapterNotify.Show),1)</visible>
+            <animation effect="fade" start="0" end="100" time="300">Visible</animation>
+            <animation effect="fade" start="100" end="0" time="300">Hidden</animation>
+            <control type="image" id="9100">
+                <texture colordiffuse="E6191B1C">colors/white.png</texture>
+            </control>
+            <control type="image" id="9100">
+                <width>10</width>
+                <texture colordiffuse="$INFO[Window(Home).Property(ChapterNotify.Accent)]">colors/white.png</texture>
+            </control>
+            <!-- With an artist: the track and the artist. -->
+            <control type="group" id="9100">
+                <visible>!String.IsEqual(Window(Home).Property(ChapterNotify.Layout),single)</visible>
+                <control type="label" id="9100">
+                    <left>40</left>
+                    <top>14</top>
+                    <width>690</width>
+                    <height>54</height>
+                    <font>font37</font>
+                    <scroll>true</scroll>
+                    <label>$INFO[Window(Home).Property(ChapterNotify.Track)]</label>
+                </control>
+                <control type="label" id="9100">
+                    <left>40</left>
+                    <top>68</top>
+                    <width>690</width>
+                    <height>42</height>
+                    <font>font27</font>
+                    <scroll>true</scroll>
+                    <label>$INFO[Window(Home).Property(ChapterNotify.Artist)]$INFO[Window(Home).Property(ChapterNotify.Label), - ,]</label>
+                </control>
+            </control>
+            <!-- Without an artist: the chapter name as it is. -->
+            <control type="label" id="9100">
+                <left>40</left>
+                <top>0</top>
+                <width>690</width>
+                <height>124</height>
+                <aligny>center</aligny>
+                <font>font37</font>
+                <scroll>true</scroll>
+                <visible>String.IsEqual(Window(Home).Property(ChapterNotify.Layout),single)</visible>
+                <label>$INFO[Window(Home).Property(ChapterNotify.Raw)]</label>
+            </control>
+        </control>
+    </controls>
+</window>

@@ -1,0 +1,71 @@
+# For skins
+
+Your skin can draw the notification itself, with everything a skin can do.
+Chapter Notify then draws nothing, and gives you the texts and the moment to show
+them.
+
+You need two parts in your `VideoFullScreen.xml`. Copy them from the
+[example](../examples/skin/VideoFullScreen.xml).
+
+## 1. Say that your skin draws it
+
+```xml
+<onload>SetProperty(ChapterNotify.DrawnBySkin,skin.example,home)</onload>
+```
+
+Replace `skin.example` by the id of your skin. Chapter Notify compares it with the
+active skin, so it has no effect after the user switches to another one.
+
+## 2. Draw it
+
+Show your controls while `ChapterNotify.Show` is `1`:
+
+```xml
+<control type="group" id="9100">
+    <visible>String.IsEqual(Window(Home).Property(ChapterNotify.Show),1)</visible>
+    <animation effect="fade" start="0" end="100" time="300">Visible</animation>
+    <animation effect="fade" start="100" end="0" time="300">Hidden</animation>
+    <control type="label" id="9100">
+        <width>700</width>
+        <height>54</height>
+        <label>$INFO[Window(Home).Property(ChapterNotify.Track)]</label>
+    </control>
+</control>
+```
+
+!!! warning "Give every control an id"
+    In this window Kodi hides all controls without an `id`. Use a number that is
+    not 0 and that your skin does not use here yet.
+
+Use no buttons or lists. Without them the remote keeps working for the video.
+
+## What you get
+
+All of these are properties of the Home window, with `ChapterNotify.` in front.
+
+| Name | Value |
+|---|---|
+| `Interface` | `1` while Chapter Notify is running |
+| `Show` | `1` while the notification should be visible, otherwise empty |
+| `Track`, `Artist`, `Label` | The texts. Empty when there is none. `Label` is also empty when the user hides it. |
+| `Raw` | The whole chapter name |
+| `Layout` | `full`: track, artist and label. `medium`: track and artist. `single`: only `Raw`, because the name has no artist. |
+| `Position` | `bottom_left`, `bottom_center`, `bottom_right`, `top_left`, `top_center` or `top_right` |
+| `Animation` | `slide` or `fade` |
+| `ShowBackground` | `1` when the user wants a background, otherwise empty |
+| `Accent`, `AccentGlow` | The colours of the user's theme, such as `FFA78BFA` |
+| `Background` | The dark panel with the opacity the user chose |
+
+The texts stay for at least half a second after `Show` becomes empty, so keep your
+closing animation shorter than that.
+
+You decide what to follow. The example ignores `Position` and is always at the
+bottom left. If you can, follow the user's choices, because the settings are still
+there for them.
+
+## Good to know
+
+- An add-on can bring its own look for a video it starts. That look goes first, and
+  `Show` then stays empty.
+- **Test overlay** in the settings always shows Chapter Notify's own look.
+- `Position` and `Label` can differ per video, because an add-on can ask for them.

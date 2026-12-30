@@ -1,0 +1,38 @@
+{
+  "interface": 1,
+  "colors": {
+    "Panel": "E6191B1C",
+    "Accent": "FFFFDA00",
+    "Text": "FFF5F4ED",
+    "Quiet": "FFA9A79C"
+  },
+  "layouts": {
+    "full": {
+      "width": 760, "height": 160,
+      "items": [
+        {"type": "image", "x": 0, "y": 0, "w": 760, "h": 160, "file": "white.png", "color": "Panel"},
+        {"type": "image", "x": 0, "y": 0, "w": 10, "h": 160, "file": "white.png", "color": "Accent"},
+        {"type": "text", "x": 40, "y": 14, "w": 690, "h": 54, "text": "{track}", "size": 36, "bold": true, "color": "Text", "scroll": true},
+        {"type": "text", "x": 40, "y": 68, "w": 690, "h": 42, "text": "{artist}", "size": 27, "color": "Accent", "scroll": true},
+        {"type": "text", "x": 40, "y": 110, "w": 690, "h": 36, "text": "{label}", "size": 23, "color": "Quiet", "upper": true, "scroll": true}
+      ]
+    },
+    "medium": {
+      "width": 760, "height": 124,
+      "items": [
+        {"type": "image", "x": 0, "y": 0, "w": 760, "h": 124, "file": "white.png", "color": "Panel"},
+        {"type": "image", "x": 0, "y": 0, "w": 10, "h": 124, "file": "white.png", "color": "Accent"},
+        {"type": "text", "x": 40, "y": 14, "w": 690, "h": 54, "text": "{track}", "size": 36, "bold": true, "color": "Text", "scroll": true},
+        {"type": "text", "x": 40, "y": 68, "w": 690, "h": 42, "text": "{artist}", "size": 27, "color": "Accent", "scroll": true}
+      ]
+    },
+    "single": {
+      "width": 760, "height": 82,
+      "items": [
+        {"type": "image", "x": 0, "y": 0, "w": 760, "h": 82, "file": "white.png", "color": "Panel"},
+        {"type": "image", "x": 0, "y": 0, "w": 10, "h": 82, "file": "white.png", "color": "Accent"},
+        {"type": "text", "x": 40, "y": 14, "w": 690, "h": 54, "text": "{raw}", "size": 36, "bold": true, "color": "Text", "scroll": true}
+      ]
+    }
+  }
+}

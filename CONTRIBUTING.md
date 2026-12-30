@@ -31,6 +31,8 @@ Every pull request runs the same checks on GitHub, plus Kodi's own add-on checke
 - `<news>` in `addon.xml` stays within 1500 characters, Kodi's limit. Remove the oldest version when adding a new one.
 - A look (`resources/look/`) is a `look.json` plus the images it names. A wrong value or a missing image is an error, not a warning.
 - Colours in a look are ARGB values under a name in `colors`, or one of the theme colours.
+- The names that other add-ons and skins use (the request, `look.json` and the `ChapterNotify.*` properties) are [documented](https://rouzax.github.io/service.chapternotify/developers/). Within interface 1 none of them is removed or gets another meaning.
+- The examples in `docs/examples/` are loaded by the tests, because makers copy them.
 
 ## Issue labels and milestones
 

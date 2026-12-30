@@ -96,13 +96,20 @@ class ChapterPlayer(xbmc.Player):
 
     def get_tick_interval_ms(self):
         """Adaptive tick interval: 250ms in Manual/Both for responsive button trigger,
-        1000ms in Auto-only to minimize wakeups."""
-        if self._trigger_mode in (MODE_MANUAL, MODE_BOTH):
+        and after a jump to name the track soon; 1000ms otherwise to minimize wakeups."""
+        if self._trigger_mode in (MODE_MANUAL, MODE_BOTH) or self._start is not None:
             return 250
         return 1000
 
+    def onPlayBackStarted(self):
+        """A video is being opened: what was known about the previous one is over.
+
+        Kodi does not always report the end of a video that another one
+        replaces, and names the chapters of the new one before onAVStarted.
+        """
+        self._deactivate()
+
     def onAVStarted(self):
-        # Kodi does not always report the end of a video that another one replaces.
         self._deactivate()
         try:
             filepath = self.getPlayingFile()

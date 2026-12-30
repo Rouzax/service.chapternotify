@@ -45,6 +45,15 @@ one. With it off, the notification has two lines and is a little smaller.
 **Slide** (default) moves the notification in from the nearest edge of the
 screen. **Fade** makes it appear and disappear in place.
 
+## Looks from other add-ons
+
+An add-on that starts a video can show the notification in its own style for that
+video, and choose the position and how long it stays. Your settings do not change:
+every other video looks as you set it. To always see your own theme, switch off
+**Allow add-ons to change the look**.
+
+A skin can also draw the notification itself. It then decides how it looks.
+
 ## Text
 
 The text uses the fonts of your Kodi skin, so its size and shape differ a little
