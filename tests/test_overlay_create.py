@@ -92,7 +92,7 @@ def test_the_animation_comes_from_the_nearest_edge():
 def test_fonts_are_those_of_the_active_skin():
     with patch.object(overlay, "fonts_for", side_effect=lambda wanted: {key: "f%d" % key[0] for key in wanted}):
         fonts = {c.text: c.font for c in create(FULL) if hasattr(c, "font")}
-    assert (fonts["Ocean"], fonts["FISHER"], fonts["Track:"]) == ("f33", "f30", "f23")
+    assert (fonts["Ocean"], fonts["FISHER"], fonts["Track:"]) == ("f30", "f27", "f23")
 
 
 def test_it_can_be_drawn_in_another_window():

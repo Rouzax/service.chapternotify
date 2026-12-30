@@ -143,8 +143,8 @@ def test_own_look_has_todays_sizes():
     places = [(i.text or os.path.basename(i.file), i.x, i.w, i.size) for i in layouts["full"].items]
     assert places == [
         ("background_150.png", 0, 700, 0), ("frame_150.png", -2, 704, 0),
-        ("Track:", 30, 100, 23), ("{track}", 130, 540, 33), ("line_fade.png", 30, 640, 0),
-        ("Artist:", 30, 100, 23), ("{artist}", 130, 540, 30),
+        ("Track:", 30, 100, 23), ("{track}", 130, 540, 30), ("line_fade.png", 30, 640, 0),
+        ("Artist:", 30, 100, 23), ("{artist}", 130, 540, 27),
         ("Label:", 30, 100, 23), ("{label}", 130, 540, 23)]
 
 
