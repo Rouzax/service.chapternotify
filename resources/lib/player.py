@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Rouzax
 import time
 from typing import List, Optional, Tuple
+from urllib.parse import unquote
 
 import xbmc
 import xbmcaddon
@@ -259,6 +260,10 @@ class ChapterPlayer(xbmc.Player):
         return parsed
 
     def _matches_configured_path(self, filepath):
+        # Kodi puts the address of a Blu-ray, encoded, inside another one:
+        # bluray://<folder>/BDMV/..., with udf://<image>/ in it for an image.
+        while filepath.startswith(("bluray://", "udf://")):
+            filepath = unquote(filepath.partition("://")[2].partition("/")[0])
         addon = xbmcaddon.Addon()
         for key in ("path1", "path2", "path3"):
             path = addon.getSetting(key)
