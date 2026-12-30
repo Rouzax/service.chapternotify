@@ -29,6 +29,7 @@ def _fake_addon(show_label="true", **overrides):
         "theme": "0",
         "show_background": "true",
         "show_label": show_label,
+        "allow_looks": "true",
     }
     defaults.update(overrides)
     addon = MagicMock()

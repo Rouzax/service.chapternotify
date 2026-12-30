@@ -3,8 +3,9 @@
 """Reading and claiming what another add-on asks for a video."""
 import json
 import os
+import shutil
 import time
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 import xbmcgui
@@ -18,8 +19,18 @@ OWN_LOOK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 
 @pytest.fixture(autouse=True)
 def log():
-    with patch.object(request_module, "log") as fake:
+    with patch.object(request_module, "log") as fake, patch.object(request_module, "looks_allowed", return_value=True), \
+            patch.object(request_module.xbmcaddon, "Addon", side_effect=_addon):
         yield fake
+
+
+def _addon(addon_id):
+    """The add-on that asks, whose folder is that of our own look."""
+    if addon_id not in ("script.example", request_module.ADDON_ID):
+        raise RuntimeError("Unknown addon id '%s'." % addon_id)
+    addon = MagicMock()
+    addon.getAddonInfo.side_effect = {"path": OWN_LOOK, "profile": "/profile/script.example/"}.get
+    return addon
 
 
 def ask(**fields):
@@ -143,3 +154,70 @@ def test_the_address_is_logged_at_debug_only(log):
 ])
 def test_addresses_are_compared_as_kodi_means_them(one, other, same):
     assert same_address(one, other) == same
+
+
+def test_a_look_is_not_read_when_the_user_does_not_allow_it(log):
+    ask(position="top_left", look={"folder": OWN_LOOK})
+    with patch.object(request_module, "looks_allowed", return_value=False), \
+            patch.object(request_module, "load_look") as load:
+        request = claim(FILE)
+    load.assert_not_called()
+    assert request is not None and request.look is None and request.position == "top_left"
+    assert "look.not_allowed" in str(log.info.call_args_list)
+    log.warning.assert_not_called()
+
+
+@pytest.fixture
+def folders(tmp_path):
+    """An add-on with a look in its own folder and in its data, and a look elsewhere."""
+    made = {}
+    for name in ("addon", "data", "other", "addon-2"):
+        made[name] = tmp_path / name / "look"
+        shutil.copytree(OWN_LOOK, made[name])
+    info = {"path": str(tmp_path / "addon"), "profile": str(tmp_path / "data") + "/"}
+    with patch.object(request_module.xbmcaddon, "Addon") as addon:
+        addon.return_value.getAddonInfo.side_effect = info.get
+        yield made
+
+
+@pytest.mark.parametrize("name", ("addon", "data"))
+def test_a_look_in_a_folder_of_the_add_on_is_read(log, folders, name):
+    ask(look={"folder": str(folders[name])})
+    request = claim(FILE)
+    assert request is not None and request.look is not None
+    log.warning.assert_not_called()
+
+
+def _outside(folders):
+    link = folders["addon"].parent / "link"
+    link.symlink_to(folders["other"])
+    return (str(folders["other"]), str(folders["addon-2"]), str(link),
+            str(folders["addon"].parent / ".." / "other" / "look"), "a\0b")
+
+
+@pytest.mark.parametrize("which", range(5))
+def test_a_look_elsewhere_is_refused_before_a_file_is_opened(log, folders, which):
+    ask(position="top_left", look={"folder": _outside(folders)[which]})
+    with patch("builtins.open") as opened:
+        request = claim(FILE)
+    opened.assert_not_called()
+    assert request is not None and request.look is None and request.position == "top_left"
+    assert "not inside" in str(log.warning.call_args)
+
+
+@pytest.mark.parametrize("addon", ("script.unknown", "script.\udcff", "../x"))
+def test_a_look_of_an_add_on_that_is_not_there_is_refused(log, addon):
+    ask(addon=addon, look={"folder": OWN_LOOK})
+    with patch.object(request_module.xbmcaddon, "Addon", side_effect=_addon) as asked:
+        request = claim(FILE)
+    assert request is not None and request.look is None
+    log.warning.assert_called_once()
+    assert {call[0][0] for call in asked.call_args_list} <= {request_module.ADDON_ID, "script.unknown"}
+
+
+def test_an_add_on_without_folders_brings_no_look(log):
+    with patch.object(request_module.xbmcaddon, "Addon") as addon:
+        addon.return_value.getAddonInfo.return_value = ""
+        ask(look={"folder": OWN_LOOK})
+        request = claim(FILE)
+    assert request is not None and request.look is None

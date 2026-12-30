@@ -8,7 +8,7 @@ import xbmcaddon
 from resources.lib.drawing import Drawing
 from resources.lib.log import ADDON_ID
 from resources.lib.look import load_look, pick_layout
-from resources.lib.request import Request
+from resources.lib.request import Request, looks_allowed
 from resources.lib.skin import SkinDrawing, skin_draws
 from resources.lib.skin_fonts import fonts_for
 
@@ -65,11 +65,6 @@ def _get_position_key(setting_value):
         5: "top_right",
     }
     return positions.get(setting_value, "bottom_center")
-
-
-def looks_allowed(addon) -> bool:
-    """Whether the user lets other add-ons bring their own look."""
-    return addon.getSetting("allow_looks") != "false"
 
 
 def create_chapter_overlay(parsed_name, window=None, request: Optional[Request] = None) -> Notification:

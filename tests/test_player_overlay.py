@@ -153,6 +153,24 @@ def test_controls_are_only_removed_while_the_video_is_fullscreen(scene, fullscre
     assert scene.tick(1) == []
 
 
+def test_a_hidden_one_goes_before_a_new_one_is_drawn(scene, fullscreen):
+    """After a reload of the window a new one gets the numbers of the old one, and
+    removing the old one afterwards would make Kodi delete the new controls twice."""
+    fullscreen.return_value = True
+    scene.tick()
+    fullscreen.return_value = False
+    scene.tick(5)
+    scene.chapter = 2
+
+    def back_during_the_read(*_):
+        fullscreen.return_value = True
+        return "Artist - Track"
+
+    with patch.object(scene.player, "_resolve_chapter_name", side_effect=back_during_the_read):
+        assert scene.tick(1) == ["remove 1", "show 2"]
+    assert scene.tick(1) == []
+
+
 def test_after_a_stop_it_hides_at_once_and_goes_with_the_next_video(scene, fullscreen):
     fullscreen.return_value = True
     scene.tick()

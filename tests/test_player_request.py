@@ -219,9 +219,9 @@ def test_it_does_not_look_more_often_for_ever(scene):
 
 
 def test_a_look_that_is_not_allowed_is_not_blamed(scene):
-    scene.allow = "false"
     scene.start(ASKED._replace(look=MagicMock()))
-    assert "look.not_allowed" in str(scene.log.info.call_args_list)
+    # Switched off while the video plays.
+    scene.allow = "false"
     scene.fail = 1
     scene.tick()
     scene.log.warning.assert_not_called()

@@ -9,11 +9,13 @@ request without what is required is ignored, and a wrong value counts as absent.
 import json
 import re
 import time
-from typing import Any, List, NamedTuple, Optional
+from typing import Any, List, NamedTuple, Optional, Tuple
 
+import xbmcaddon
 import xbmcgui
 
 from resources.lib import log
+from resources.lib.log import ADDON_ID
 from resources.lib.look import Look, LookError, load_look
 
 REQUEST_PROPERTY = "ChapterNotify.Request"
@@ -26,6 +28,8 @@ _FRESH_SECONDS = 180
 POSITIONS = ("bottom_center", "bottom_left", "bottom_right", "top_center", "top_left", "top_right")
 # The limits of the setting.
 _SHORTEST, _LONGEST = 3, 15
+
+_ADDON_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 
 # A drive or a Windows network folder, which Kodi writes with backslashes.
 _WINDOWS = re.compile(r"(?P<host>[a-z]:|[\\/]{2}[^\\/]*)(?P<path>.*)", re.IGNORECASE | re.DOTALL)
@@ -42,6 +46,11 @@ class Request(NamedTuple):
     duration: Optional[float] = None
     show_label: Optional[bool] = None
     look: Optional[Look] = None
+
+
+def looks_allowed(addon) -> bool:
+    """Whether the user lets other add-ons bring their own look."""
+    return addon.getSetting("allow_looks") == "true"
 
 
 def claim(playing: str) -> Optional[Request]:
@@ -73,7 +82,7 @@ def claim(playing: str) -> Optional[Request]:
         return None
     if not same_address(data["file"], playing):
         log.debug("Request is for another video", event="request.other",
-                  addon=data["addon"], file=data["file"], playing=playing)
+                  addon=data["addon"], file=log.scheme(data["file"]), playing=log.scheme(playing))
         return None
     home.clearProperty(REQUEST_PROPERTY)
     return _read(data)
@@ -126,9 +135,13 @@ def _read(data: dict) -> Request:
         duration=value("duration", lambda given: _is_number(given) and _SHORTEST <= given <= _LONGEST),
         show_label=value("show_label", lambda given: isinstance(given, bool)),
     )
-    if data.get("look") is not None:
+    if data.get("look") is not None and not looks_allowed(xbmcaddon.Addon(ADDON_ID)):
+        # Checked before anything is read from the folder of the add-on.
+        log.info("Look of the add-on not used, the user does not allow it",
+                 event="look.not_allowed", addon=request.addon)
+    elif data.get("look") is not None:
         try:
-            request = request._replace(look=_look(data["look"]))
+            request = request._replace(look=_look(data["look"], data["addon"]))
         except LookError as error:
             faults.append("look (%s)" % error)
     if faults:
@@ -138,7 +151,7 @@ def _read(data: dict) -> Request:
     return request
 
 
-def _look(data: Any) -> Look:
+def _look(data: Any, addon_id: str) -> Look:
     if not isinstance(data, dict):
         raise LookError("no object")
     folder = data.get("folder")
@@ -147,7 +160,19 @@ def _look(data: Any) -> Look:
     colors = data.get("colors")
     if colors is not None and not isinstance(colors, dict):
         raise LookError("colors is no object")
-    return load_look(folder, colors)
+    return load_look(folder, colors, _folders_of(addon_id))
+
+
+def _folders_of(addon_id: str) -> Tuple[str, ...]:
+    """The folders that belong to an add-on: its own, and the one for its data."""
+    # Kodi crashes on a lone surrogate, so the name is checked first.
+    if not _ADDON_ID.match(addon_id):
+        raise LookError("addon is no id of an add-on")
+    try:
+        addon = xbmcaddon.Addon(addon_id)
+    except RuntimeError as error:
+        raise LookError("the add-on is not installed") from error
+    return addon.getAddonInfo("path"), addon.getAddonInfo("profile")
 
 
 def _is_number(value: Any) -> bool:

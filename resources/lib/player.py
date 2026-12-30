@@ -17,8 +17,8 @@ from resources.lib.chapters import (
     read_mkv_chapter_tags,
 )
 from resources.lib.drawing import HIDE_SECONDS, ControlsGone
-from resources.lib.overlay import Notification, create_chapter_overlay, looks_allowed
-from resources.lib.request import Request, claim
+from resources.lib.overlay import Notification, create_chapter_overlay
+from resources.lib.request import Request, claim, looks_allowed
 
 MODE_AUTO = 0
 MODE_MANUAL = 1
@@ -130,7 +130,7 @@ class ChapterPlayer(xbmc.Player):
         except RuntimeError:
             return
 
-        log.debug("Playback started", event="playback.start", file=filepath)
+        log.debug("Playback started", event="playback.start", file=log.scheme(filepath))
 
         self._request = self._claim(filepath)
         if self._request is None and not self._matches_configured_path(filepath):
@@ -138,14 +138,10 @@ class ChapterPlayer(xbmc.Player):
             return
 
         if self._request is None:
-            log.info("Path matched, monitoring chapters", event="playback.match", file=filepath)
-        else:
-            if self._request.start is not None and self._request.automatic is not False:
-                self._start = self._request.start + _START_MARGIN
-                self._start_until = time.monotonic() + _START_SECONDS
-            if self._request.look is not None and not looks_allowed(xbmcaddon.Addon()):
-                log.info("Look of the add-on not used, the user does not allow it",
-                         event="look.not_allowed", addon=self._request.addon)
+            log.info("Path matched, monitoring chapters", event="playback.match", file=log.scheme(filepath))
+        elif self._request.start is not None and self._request.automatic is not False:
+            self._start = self._request.start + _START_MARGIN
+            self._start_until = time.monotonic() + _START_SECONDS
 
         self._load_duration(xbmcaddon.Addon())
         self._current_chapter = -1
@@ -186,9 +182,7 @@ class ChapterPlayer(xbmc.Player):
         # 1. Take away what is over (regardless of mode)
         now = time.monotonic()
         if self._hidden and self._is_fullscreen():
-            for drawing in self._hidden:
-                drawing.remove()
-            self._hidden = []
+            self._remove_hidden()
         if self._playback_over:
             self._playback_over = False
             self._waiting = None
@@ -267,7 +261,7 @@ class ChapterPlayer(xbmc.Player):
         addon = xbmcaddon.Addon()
         for key in ("path1", "path2", "path3"):
             path = addon.getSetting(key)
-            log.debug("Checking path setting", event="path.check", key=key, configured=path)
+            log.debug("Checking path setting", event="path.check", key=key, configured=log.scheme(path))
             if path and filepath.startswith(path):
                 log.debug("Path matched", event="path.match", key=key)
                 return True
@@ -329,6 +323,10 @@ class ChapterPlayer(xbmc.Player):
             return
         if not self._is_fullscreen():
             return
+        # Before the new one: when Kodi has loaded the window again, the new
+        # controls get the numbers of the old ones, and removing the old ones
+        # afterwards would delete controls that Kodi has already freed.
+        self._remove_hidden()
         try:
             self._overlay = create_chapter_overlay(self._waiting, request=self._request)
             self._overlay_show_time = time.monotonic()
@@ -356,6 +354,11 @@ class ChapterPlayer(xbmc.Player):
                 self._overlay.hide()
             self._take_away(self._overlay)
         self._leaving = self._overlay = None
+
+    def _remove_hidden(self):
+        hidden, self._hidden = self._hidden, []
+        for drawing in hidden:
+            drawing.remove()
 
     def _take_away(self, drawing: Notification):
         """Remove a drawing, or keep it for later while the video is not fullscreen.

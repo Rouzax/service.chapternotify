@@ -8,7 +8,7 @@ What load_look returns can be drawn without further checks.
 import json
 import os
 import re
-from typing import Any, Dict, NamedTuple, Optional, Tuple
+from typing import Any, Dict, NamedTuple, Optional, Sequence, Tuple
 
 import xbmcvfs
 
@@ -62,18 +62,24 @@ class Look(NamedTuple):
     layouts: Dict[str, Layout]
 
 
-def load_look(folder: str, colors: Optional[Dict[str, Any]] = None) -> Look:
+def load_look(folder: str, colors: Optional[Dict[str, Any]] = None, within: Optional[Sequence[str]] = None) -> Look:
     """Read the look in a folder, a normal or special:// path.
 
-    `colors` fills or replaces the colours of the look.
+    `colors` fills or replaces the colours of the look. With `within`, the
+    folder has to be inside one of those.
     """
     if _SURROGATE.search(folder):
         raise LookError("the folder is no valid text")
     folder = xbmcvfs.translatePath(folder)
+    if within is not None and not any(_is_inside(folder, xbmcvfs.translatePath(parent)) for parent in within if parent):
+        raise LookError("the folder is not inside that of the add-on")
     try:
         with open(os.path.join(folder, FILE_NAME), encoding="utf-8") as file:
             data = json.load(file)
-    except (OSError, ValueError, RecursionError) as error:
+    except OSError as error:
+        # Its text would hold the folder, and that can be an address with a login.
+        raise LookError("%s cannot be read: %s" % (FILE_NAME, error.strerror)) from error
+    except (ValueError, RecursionError) as error:
         raise LookError("%s cannot be read: %s" % (FILE_NAME, error)) from error
     if not isinstance(data, dict):
         raise LookError("%s holds no object" % FILE_NAME)
@@ -91,6 +97,15 @@ def load_look(folder: str, colors: Optional[Dict[str, Any]] = None) -> Look:
     names = {*colors, *THEME_COLORS}
     return Look(colors, {name: _layout(layouts, name, folder, names)
                          for name in ("full", "medium", "single") if name in layouts})
+
+
+def _is_inside(folder: str, parent: str) -> bool:
+    try:
+        folder, parent = (os.path.normcase(os.path.realpath(path)) for path in (folder, parent))
+        return os.path.commonpath((folder, parent)) == parent
+    except (OSError, ValueError):
+        # Two drives on Windows, or a name that no folder can have.
+        return False
 
 
 def pick_layout(look: Look, wanted: str) -> str:

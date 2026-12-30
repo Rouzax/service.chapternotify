@@ -1,6 +1,23 @@
 Chapter Notify Changelog
 ========================
 
+v0.9.1 (2026-12-30)
+--------------------------
+Bug Fixes:
+  - Fixed: the address of a video or library path went to Kodi's log. It can
+    hold the login of a network share or the token of a stream. The log now
+    gets only its kind, such as "smb".
+  - Fixed: Kodi could crash when the video window was loaded again while a
+    hidden notification still waited to be removed. It is now removed before
+    the next one is drawn.
+  - Fixed: the look of an add-on was read even with "Allow add-ons to change
+    the look" off, and only then not used.
+
+Breaking Changes:
+  - The look in a request has to be inside the folder of the add-on that
+    "addon" names, or its addon_data folder. Another folder is refused, and
+    the notification then has our own look.
+
 v0.9.0 (2026-12-30)
 --------------------------
 New Features:

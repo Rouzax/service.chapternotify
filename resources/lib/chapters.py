@@ -591,7 +591,7 @@ def read_mkv_chapter_tags(filepath):
         hdr = _to_buf(_read(fh, 65536))
         if not hdr:
             log.debug("MKV tags: header read empty",
-                      event="mkv.tags.hdr.empty", file=filepath)
+                      event="mkv.tags.hdr.empty", file=log.scheme(filepath))
             return {}
 
         ch_pos, tags_pos, seg_data_start, secondary_sh = _find_seekhead_positions(hdr)
@@ -629,7 +629,7 @@ def read_mkv_chapter_tags(filepath):
 
         if tags_pos is None:
             log.debug("MKV tags: Tags not found",
-                      event="mkv.tags.seekhead.miss", file=filepath)
+                      event="mkv.tags.seekhead.miss", file=log.scheme(filepath))
             return {}
 
         # Read and parse Chapters section (optional; UID matching needs it
@@ -643,10 +643,10 @@ def read_mkv_chapter_tags(filepath):
 
         if not uid_to_idx:
             log.debug("MKV tags: no chapter UIDs found, title fallback only",
-                      event="mkv.tags.chapters.empty", file=filepath)
+                      event="mkv.tags.chapters.empty", file=log.scheme(filepath))
         else:
             log.debug("MKV tags: chapter UIDs parsed",
-                      event="mkv.tags.chapters.ok", count=len(uid_to_idx), file=filepath)
+                      event="mkv.tags.chapters.ok", count=len(uid_to_idx), file=log.scheme(filepath))
 
         # Read and parse Tags section.
         # For large files the Tags element sits beyond 4 GB.  Some platforms
@@ -679,7 +679,7 @@ def read_mkv_chapter_tags(filepath):
 
         if not tags_buf:
             log.debug("MKV tags: Tags read empty",
-                      event="mkv.tags.tags.empty", file=filepath)
+                      event="mkv.tags.tags.empty", file=log.scheme(filepath))
             return {}
 
         uid_to_tags, title_map = _parse_tags_from_buf(tags_buf)
@@ -720,7 +720,7 @@ def read_mkv_chapter_tags(filepath):
 
     except Exception as e:
         log.debug("MKV tags: exception",
-                  event="mkv.tags.error", error=str(e), file=filepath)
+                  event="mkv.tags.error", error=type(e).__name__, file=log.scheme(filepath))
         return {}
     finally:
         if fh is not None:

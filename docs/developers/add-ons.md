@@ -63,7 +63,7 @@ you.
 | Field | Value |
 |---|---|
 | `interface` | `1` |
-| `addon` | The id of your add-on. Shows up in the log. |
+| `addon` | The id of your add-on. Your look has to be in a folder of this add-on, and the id shows up in the log. |
 | `file` | The address of the video itself, exactly as Kodi gets it to play. If your add-on answers a `plugin://` address with `setResolvedUrl`, use the address you resolve to. |
 | `time` | The time at which you write the request, from `time.time()`. |
 
@@ -73,7 +73,7 @@ Leave out a field to follow the user's own settings.
 
 | Field | Value | What it does |
 |---|---|---|
-| `look` | object | Your look: `folder` with [`look.json`](looks.md) and its images, and optionally `colors` that fill or replace colours of `look.json` for this video. |
+| `look` | object | Your look: `folder` with [`look.json`](looks.md) and its images, and optionally `colors` that fill or replace colours of `look.json` for this video. The folder has to be inside your add-on's own folder or its `addon_data` folder. |
 | `automatic` | `true` or `false` | `true`: show at every new chapter, also when the user's mode is Manual. `false`: never by itself. If the user has chosen a button, that keeps working either way. |
 | `position` | `bottom_left`, `bottom_center`, `bottom_right`, `top_left`, `top_center` or `top_right` | Where the notification appears. |
 | `duration` | 3 to 15 | How many seconds it stays. |
