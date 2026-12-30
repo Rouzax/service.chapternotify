@@ -55,6 +55,8 @@ class _FakeWindow:
             instance = super().__new__(cls)
             instance._window_id = window_id
             instance._properties = {}
+            instance.controls = []
+            instance.size = (1920, 1080)
             cls._instances[window_id] = instance
         return cls._instances[window_id]
 
@@ -69,6 +71,95 @@ class _FakeWindow:
 
     def clearProperty(self, key):
         self._properties.pop(key, None)
+
+    def getWidth(self):
+        return self.size[0]
+
+    def getHeight(self):
+        return self.size[1]
+
+    def addControls(self, controls):
+        self.controls.extend(controls)
+
+    def removeControls(self, controls):
+        """Like Kodi, which raises when a skin reload has deleted the controls."""
+        for control in controls:
+            if control not in self.controls:
+                raise RuntimeError("Control does not exist in window")
+            self.controls.remove(control)
+
+
+class _FakeWindowDialog(_FakeWindow):
+    """Stub for xbmcgui.WindowDialog: every one is a window of its own."""
+
+    def __new__(cls):
+        instance = object.__new__(cls)
+        instance._properties = {}
+        instance.controls = []
+        instance.size = (1920, 1080)
+        instance.shown = False
+        return instance
+
+    def __init__(self):
+        pass
+
+    def show(self):
+        self.shown = True
+
+    def close(self):
+        self.shown = False
+
+
+class _FakeControl:
+    """Stub for the controls. `calls` holds the name of every setter that was called."""
+
+    def __init__(self, x, y, width, height):
+        self.place = (x, y, width, height)
+        self.calls = []
+        self.visible = True
+        self.condition = ""
+        self.animations = []
+
+    def setVisible(self, visible):
+        self.calls.append("setVisible")
+        self.visible = visible
+
+    def setVisibleCondition(self, condition, allowHiddenFocus=False):
+        self.calls.append("setVisibleCondition")
+        self.condition = condition
+
+    def setAnimations(self, animations):
+        self.calls.append("setAnimations")
+        self.animations = animations
+
+
+class _FakeControlImage(_FakeControl):
+    def __init__(self, x, y, width, height, filename, aspectRatio=0, colorDiffuse=None):
+        super().__init__(x, y, width, height)
+        self.filename = filename
+        self.color = colorDiffuse
+
+
+class _FakeControlLabel(_FakeControl):
+    def __init__(self, x, y, width, height, label, font=None, textColor=None, disabledColor=None, alignment=0):
+        super().__init__(x, y, width, height)
+        self.text = label
+        self.font = font
+        self.color = textColor
+        self.alignment = alignment
+
+
+class _FakeControlFadeLabel(_FakeControl):
+    def __init__(self, x, y, width, height, font=None, textColor=None, _alignment=0):
+        super().__init__(x, y, width, height)
+        self.text = ""
+        self.font = font
+        self.color = textColor
+        self.alignment = _alignment
+
+    def addLabel(self, label):
+        self.calls.append("addLabel")
+        self.text = label
 
 
 class _FakeWindowXMLDialog:
@@ -117,6 +208,10 @@ xbmc.executeJSONRPC = MagicMock(return_value="{}")
 xbmcgui = _make_module("xbmcgui")
 xbmcgui.Window = _FakeWindow
 xbmcgui.WindowXMLDialog = _FakeWindowXMLDialog
+xbmcgui.WindowDialog = _FakeWindowDialog
+xbmcgui.ControlImage = _FakeControlImage
+xbmcgui.ControlLabel = _FakeControlLabel
+xbmcgui.ControlFadeLabel = _FakeControlFadeLabel
 xbmcgui.Dialog = MagicMock
 xbmcgui.NOTIFICATION_INFO = "info"
 xbmcgui.NOTIFICATION_WARNING = "warning"
