@@ -1,0 +1,95 @@
+[project]
+site_name = "Chapter Notify"
+site_description = "A Kodi add-on that shows the artist, track and label on screen when a new chapter starts in a concert recording or DJ set."
+site_url = "https://rouzax.github.io/service.chapternotify/"
+repo_url = "https://github.com/Rouzax/service.chapternotify"
+repo_name = "Rouzax/service.chapternotify"
+edit_uri = "edit/main/docs/"
+copyright = "Chapter Notify, GPL-3.0-only"
+extra_css = ["stylesheets/extra.css"]
+docs_dir = "docs"
+# Under build/, which git ignores, so a local build never lands in a commit.
+site_dir = "build/site"
+nav = [
+  { "Home" = "index.md" },
+  { "Get started" = "get-started.md" },
+  { "When it appears" = "when-it-appears.md" },
+  { "How it looks" = "how-it-looks.md" },
+  { "Videos and chapter names" = "chapter-names.md" },
+  { "Settings and troubleshooting" = "settings.md" },
+]
+
+[project.theme]
+language = "en"
+logo = "assets/icon.png"
+favicon = "assets/icon.png"
+# navigation.instant is left out: with it, a link clicked right after
+# scrolling can carry the old page's tracked heading into the new URL
+# (https://github.com/zensical/ui/issues/279).
+features = [
+  "content.action.edit",
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "search.suggest",
+]
+
+# Dark first, as the overlay is; light is one click away.
+[[project.theme.palette]]
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/Rouzax/service.chapternotify"
+name = "Chapter Notify on GitHub"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/ko-fi"
+link = "https://ko-fi.com/O0W221GBUG"
+name = "Support Chapter Notify on Ko-fi"
+
+[project.plugins.glightbox]
+auto_caption = false
+
+# docs/art holds the art scripts; plans and superpowers are local working
+# files. None of them is a page.
+[project.plugins.exclude]
+glob = ["art/**", "plans/**", "superpowers/**"]
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.betterem = {}
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.anchor_linenums = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.mark = {}
+pymdownx.smartsymbols = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tabbed.combine_header_slug = true
+pymdownx.tasklist.custom_checkbox = true

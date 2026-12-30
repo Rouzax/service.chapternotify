@@ -253,7 +253,7 @@ def _card(canvas: Image.Image, fonts: Fonts, x: int, y: int, width: int) -> None
                                  halo.filter(ImageFilter.GaussianBlur(26 * scale))))
     draw = ImageDraw.Draw(canvas)
     draw.rounded_rectangle(box, radius=int(12 * scale), fill=PANEL, outline=ACCENT, width=max(2, round(3 * scale)))
-    rows = ((10, 31, WHITE), (58, 26, WHITE), (100, 21, GREY))
+    rows = ((12, 28, WHITE), (60, 24, WHITE), (100, 21, GREY))
     caption = fonts.text(round(21 * scale))
     for (prefix, value), (dy, size, colour) in zip(CARD, rows):
         font = fonts.text(round(size * scale))

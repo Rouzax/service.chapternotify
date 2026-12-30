@@ -14,118 +14,43 @@ Built for Kodi 21+ (Omega and newer).
 
 ---
 
-## How It Works
-
-Point Chapter Notify at your concert library folders. When you play a video with named chapters (e.g. `Artist - Track [Label]`), an overlay appears on screen with:
-
-- **Track** name (large)
-- **Artist** name (medium)
-- **Label** name (small, dimmed)
-
-The overlay appears for a configurable duration, then slides or fades away. Your remote keeps controlling the video while it is on screen: you can pause, skip or open Kodi's menu as usual.
-
-The overlay belongs to the fullscreen video. It is not visible while you browse Kodi with the video playing in the background, and Kodi's own menus and dialogs appear on top of it.
+**[Read the documentation](https://rouzax.github.io/service.chapternotify/)**
 
 ---
 
 ## Key Features
 
-- **Chapter Parsing** - Automatically splits `Artist - Track [Label]` format into separate fields
-- **4 Color Themes** - Golden Hour, Ultraviolet, Ember, and Nightfall with accent border and separator
-- **6 Positions** - Top/bottom × left/center/right
-- **Configurable Background** - Rounded panel with adjustable opacity (0-100%), or disable for floating text
-- **Fade & Slide Animations** - Smooth transitions in and out
-- **Leaves Your Remote Alone** - Every button keeps working while the overlay is on screen
-- **Scrolling Text** - Long track/artist names scroll horizontally while prefixes stay fixed
-- **Multiple Library Paths** - Monitor up to 3 folders
+- **Track, artist and label on screen** - at every new chapter, or when you press a button on your remote
+- **Leaves your remote alone** - every button keeps working while the notification is on screen
+- **4 color themes and 6 positions** - with a panel you can make see-through or leave out
+- **Fade and slide animations** - and long names scroll
+- **Only in your folders** - up to 3 folders in which notifications appear by themselves
 
 ---
 
 ## Requirements
 
 - **Kodi 21 (Omega)** or later
-- Video files with named chapters (MKV, MP4, etc.)
-- [CrateDigger](https://github.com/Rouzax/CrateDigger) for automatic chapter embedding (recommended)
+- Video files with named chapters (MKV, MP4, etc.), such as `Artist - Track [Label]`. [CrateDigger](https://github.com/Rouzax/CrateDigger) can add them for you, or you can [add them yourself](https://rouzax.github.io/service.chapternotify/chapter-names/).
 
 ---
 
-## Installation
+## Quick Start
 
-Three ways to install. Pick whichever fits how you want updates delivered:
+1. In Kodi, open **Settings > Add-ons > Search**, search for `Chapter Notify` and install it. Kodi keeps it up to date.
+2. Open the add-on's settings and choose the folder with your concerts or sets as **Library path 1**. Until you do, nothing appears by itself.
+3. Play a video from that folder.
 
-- **Kodi add-on repository** *(recommended)*: Chapter Notify is in Kodi's own repository, so there is nothing else to install first. In Kodi, open **Settings > Add-ons > Search**, search for `Chapter Notify` and install it. Kodi updates it automatically.
-- **[Rouzax Repository](https://github.com/Rouzax/repository.rouzax/releases)**: install the repository zip once, then install Chapter Notify from **Install from repository > Rouzax Repository**. Kodi updates it automatically, and new versions arrive here as soon as they are released, before they pass Kodi's own review.
-- **[GitHub releases](https://github.com/Rouzax/service.chapternotify/releases)** (manual): download the `service.chapternotify-vX.Y.Z.zip`, then **Settings > Add-ons > Install from zip file**. Use this for pre-releases or a specific version.
+New versions arrive earlier through the [Rouzax Repository](https://github.com/Rouzax/repository.rouzax/releases), and you can also install a zip from the [releases page](https://github.com/Rouzax/service.chapternotify/releases). [Get started](https://rouzax.github.io/service.chapternotify/get-started/) explains all three ways.
 
-After installing, open the addon settings and set at least one library path. In the default Auto mode nothing appears until you do.
-
----
-
-## Settings
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| Library paths (1-3) | - | Folders to monitor for chapter notifications |
-| Trigger: Mode | Auto | Auto, Manual, or Both (see below) |
-| Trigger: Button | f1 | Kodi keyboard tag the remote sends to summon the overlay (Manual/Both only) |
-| Remove keymap binding | - | Deletes the trigger key binding the addon installed |
-| Display duration | 10 seconds | How long the overlay stays on screen (3-15 seconds) |
-| Animation style | Slide | Fade or slide transitions |
-| Position | Top left | Where the overlay appears |
-| Background opacity | 70% | Transparency of the dark panel (0-100%) |
-| Theme | Ultraviolet | Color theme for accent border and separator |
-| Show background | On | Toggle the panel background on/off |
-| Show record label | On | Show the label line when the chapter name includes a `[Label]`; off shrinks the overlay to two lines |
-| Test overlay | - | Shows a sample overlay so you can check your display settings |
-| Debug logging | Off | Writes detailed `[ChapterNotify]` lines to the Kodi log |
-
----
-
-## Trigger Modes
-
-You can choose how the chapter overlay is summoned in **Settings > General > Trigger**:
-
-- **Auto** (default) - The overlay appears automatically when a chapter changes during playback from a configured library path. This is the original v0.5.1 behavior, preserved on upgrade.
-- **Manual** - The overlay appears only when you press the configured trigger key. Auto chapter detection is disabled. The library path filter is bypassed, so you can summon chapter info on any media that has chapters.
-- **Both** - The overlay appears automatically on chapter changes AND can be summoned on demand with the trigger key.
-
-### How the trigger key behaves
-
-- **Press to show** - the overlay appears with its open animation.
-- **Press again** - the existing overlay is instantly replaced with a fresh one (you see the open animation again as confirmation that your press was received).
-- **Other buttons** - they do what they always do. The overlay goes away by itself when its display duration is over.
-- **Only in fullscreen video** - everywhere else in Kodi the key keeps its normal function. In a video without chapters, pressing it does nothing.
-
-### Configuring the trigger key
-
-The **Button** setting takes a Kodi keyboard tag (e.g. `f1`, `yellow`, `p`, `browser_back`, `e`). The default is `f1`, which is reliably free in Kodi 21 and works on any keyboard. For programmable remotes (Logitech Harmony, Flirc, etc.) you can pick any key your remote can send, then configure your remote to send that key.
-
-**Common options:**
-- `f1`, `f2`, `f3`, `f4`, `f5`, `f6`, `f7`, `f12` - F-keys with no default Kodi bindings (always safe)
-- `yellow`, `red`, `green`, `blue` - color buttons; only fire on remotes that send those codes via CEC or MCE (many remotes including Logitech Harmony do not)
-- Any letter key - if Kodi already uses that letter during fullscreen video, showing the overlay replaces that function there. If you use that function while watching, pick a different key.
-
-**Keys to avoid:**
-- `f8` (Mute), `f9` (Volume Down), `f10` (Volume Up), `f11` (HDR Toggle) - you would lose the volume / HDR shortcut.
-- Any key already bound by your skin or other addons in `userdata/keymaps/`.
-
-**To find what your remote actually sends:**
-1. In Kodi: **Settings > System > Logging > Enable debug logging**
-2. Press the button on your remote you want to use
-3. Look in `~/.kodi/temp/kodi.log` for `Keyboard:` lines - the `sym` or character logged is the key name to use
-
-### Keymap file
-
-When you select Manual or Both, the addon writes `userdata/keymaps/service.chapternotify.xml` with a binding in the `<FullscreenVideo>` section, so the key is only taken while a video plays fullscreen.
-
-The addon manages this file completely: it is rewritten whenever you change the trigger settings, removed when you switch back to Auto-only mode, and the **Remove keymap binding** button in settings deletes it on demand. The addon never reads, modifies, or interferes with any other keymap file in `userdata/keymaps/`.
-
-**Before downgrading** to v0.5.1 or uninstalling the addon, click **Remove keymap binding** to avoid leaving an orphaned binding behind. (v0.5.1's `default.py` does not understand the `show` action, so an orphaned binding would silently do nothing - annoying but not destructive.)
+**Before you uninstall:** if you chose a button in Manual or Both mode, select **Remove keymap binding** in the settings first. Kodi does not remove that file itself.
 
 ---
 
 ## Quick Links
 
+- **[Documentation](https://rouzax.github.io/service.chapternotify/)**
+- **[Settings and Troubleshooting](https://rouzax.github.io/service.chapternotify/settings/)**
 - **[Report a Bug](https://github.com/Rouzax/service.chapternotify/issues/new/choose)**
 - **[Kodi Forum Thread](https://forum.kodi.tv/showthread.php?tid=385354)**
 - **[Changelog](changelog.txt)**

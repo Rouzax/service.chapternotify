@@ -29,8 +29,8 @@ Every pull request runs the same checks on GitHub, plus Kodi's own add-on checke
 ## Rules the tests enforce
 
 - `<news>` in `addon.xml` stays within 1500 characters, Kodi's limit. Remove the oldest version when adding a new one.
-- Overlay textures live in `media/chapternotify/`. Kodi looks in the active skin first, so a generic name can be replaced by the skin's own file.
-- Overlay colours are ARGB values or `Window(Home).Property(ChapterNotify.*)`, never a skin's named colours.
+- A look (`resources/look/`) is a `look.json` plus the images it names. A wrong value or a missing image is an error, not a warning.
+- Colours in a look are ARGB values under a name in `colors`, or one of the theme colours.
 
 ## Issue labels and milestones
 
