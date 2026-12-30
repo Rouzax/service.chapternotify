@@ -150,10 +150,33 @@ def test_animations_scale_with_the_window():
     assert "start=0,53 " in controls()[0].animations[0][1]
 
 
-def test_controls_appear_as_the_last_step():
+def test_controls_are_ready_before_they_are_made_visible():
     """Until then a frame could show them without their animation or condition."""
     draw(BOX)
     assert controls()[0].calls == ["setVisible", "setAnimations", "setVisibleCondition", "setVisible"]
+
+
+def test_all_parts_start_their_animation_together(monkeypatch):
+    """Each setter can cost a frame, so only the property may be what starts them."""
+    home, steps = xbmcgui.Window(10000), []
+
+    def step(name):
+        def _step(self, *args):
+            assert drawn() == "", "%s came after the start" % name
+            steps.append((name, *args[:1]) if name == "setVisible" else (name,))
+        return _step
+    for kind in (xbmcgui.ControlImage, xbmcgui.ControlFadeLabel):
+        for name in ("setAnimations", "setVisibleCondition", "setVisible", "addLabel"):
+            if hasattr(kind, name):
+                monkeypatch.setattr(kind, name, step(name))
+    monkeypatch.setattr(drawing_module.xbmc, "sleep", lambda ms: steps.append(("sleep",)))
+    monkeypatch.setattr(home, "setProperty", lambda key, value: steps.append(("start",)), raising=False)
+    draw(BOX, LINE, TITLE._replace(scroll=True))
+
+    assert steps[-1] == ("start",) and steps.count(("start",)) == 1
+    # Kodi has to see the condition as false before the controls may show.
+    last_condition = max(i for i, item in enumerate(steps) if item == ("setVisibleCondition",))
+    assert steps[last_condition + 1:-1] == [("sleep",)] + [("setVisible", True)] * 3
 
 
 def test_hiding_calls_nothing_on_a_control():

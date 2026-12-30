@@ -29,6 +29,7 @@ _SIDE, _TOP, _BOTTOM = 60, 60, 120
 
 # Kodi adds the controls and answers in one go with whatever it does next. If
 # that is a reload of the skin, it has not deleted them yet at that moment.
+# Also the time in which it has certainly drawn a frame.
 _SETTLE_MS = 100
 
 _SHADOW = "AA000000"
@@ -99,9 +100,6 @@ class Drawing:
                 # The controls that Kodi gives an add-on draw no shadow.
                 controls.append(self._text(item, text, _SHADOW, 1, scrolling))
             controls.append(self._text(item, text, self._colors[item.color], 0, scrolling))
-        # First, so that the condition holds in every frame that sees it.
-        # Kodi would play the Hidden animation otherwise.
-        self._home().setProperty(DRAWN_PROPERTY, self._id)
         try:
             for control in controls:
                 control.setVisible(False)
@@ -116,8 +114,14 @@ class Drawing:
             for control in controls:
                 self._alive(control).setAnimations(self._animations)
                 self._alive(control).setVisibleCondition(self._condition)
+            # Long enough for a frame in which the condition is false. Kodi
+            # would show the controls at once otherwise, and let them leave.
+            xbmc.sleep(_SETTLE_MS)
             for control in controls:
                 self._alive(control).setVisible(True)
+            # Each setter can take a frame. Kodi looks at the property for all
+            # controls in the same frame, so their animations start together.
+            self._home().setProperty(DRAWN_PROPERTY, self._id)
         except Exception:
             self.remove()
             raise
