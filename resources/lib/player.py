@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Rouzax
 import time
-from typing import Optional
+from typing import List, Optional
 
 import xbmc
 import xbmcaddon
@@ -37,6 +37,8 @@ class ChapterPlayer(xbmc.Player):
         # A notification whose animation out is running, and when that began.
         self._leaving: Optional[Drawing] = None
         self._leaving_since = 0.0
+        # Hidden, but still to be removed from the video window.
+        self._hidden: List[Drawing] = []
         # What could not be drawn yet, and the moment it is too late for it.
         self._waiting: Optional[dict] = None
         self._waiting_until = 0.0
@@ -58,6 +60,13 @@ class ChapterPlayer(xbmc.Player):
         addon = xbmcaddon.Addon()
         self._trigger_mode = keymap.parse_mode(addon.getSetting("trigger_mode"))
         self._trigger_key = keymap.normalize_key(addon.getSetting("trigger_key"))
+        self._load_duration(addon)
+
+    def _load_duration(self, addon):
+        try:
+            self._duration = int(addon.getSetting("duration") or "5")
+        except ValueError:
+            self._duration = 5
 
     def reload_settings(self):
         """Re-read settings and reconcile keymap state. Called by ChapterMonitor
@@ -65,12 +74,6 @@ class ChapterPlayer(xbmc.Player):
         old_mode = self._trigger_mode
         old_key = self._trigger_key
         self._load_trigger_settings()
-        # Re-read duration since it can change live too
-        addon = xbmcaddon.Addon()
-        try:
-            self._duration = int(addon.getSetting("duration") or "5")
-        except ValueError:
-            self._duration = 5
         # Refresh debug log level in case the user toggled it
         log.init()
         if (self._trigger_mode != old_mode) or (self._trigger_key != old_key):
@@ -100,8 +103,7 @@ class ChapterPlayer(xbmc.Player):
 
         log.info("Path matched, monitoring chapters", event="playback.match", file=filepath)
 
-        addon = xbmcaddon.Addon()
-        self._duration = int(addon.getSetting("duration") or "5")
+        self._load_duration(xbmcaddon.Addon())
         self._current_chapter = -1
         self._playing_file = filepath
         self._active = True
@@ -117,20 +119,29 @@ class ChapterPlayer(xbmc.Player):
         self._deactivate()
 
     def cleanup(self):
-        """The service ends, so there is no next tick."""
+        """The service ends, so there is no next tick.
+
+        The controls stay behind, hidden: removing them waits for Kodi's own
+        thread, and that can be the one that waits for this service to end.
+        """
         self._deactivate()
-        self._remove_overlay()
+        if self._overlay is not None:
+            self._overlay.hide()
 
     def tick(self):
         """Called from the main service loop on an adaptive interval."""
         # 1. Take away what is over (regardless of mode)
         now = time.monotonic()
+        if self._hidden and self._is_fullscreen():
+            for drawing in self._hidden:
+                drawing.remove()
+            self._hidden = []
         if self._playback_over:
             self._playback_over = False
             self._waiting = None
             self._remove_overlay()
         if self._leaving is not None and now - self._leaving_since >= HIDE_SECONDS:
-            self._leaving.remove()
+            self._take_away(self._leaving)
             self._leaving = None
         if self._overlay is not None and now - self._overlay_show_time >= self._duration:
             self._overlay.hide()
@@ -228,7 +239,7 @@ class ChapterPlayer(xbmc.Player):
         if now >= self._waiting_until:
             self._waiting = None
             return
-        if not xbmc.getCondVisibility("Window.IsActive(fullscreenvideo)"):
+        if not self._is_fullscreen():
             return
         try:
             self._overlay = create_chapter_overlay(self._waiting)
@@ -244,10 +255,28 @@ class ChapterPlayer(xbmc.Player):
 
     def _remove_overlay(self):
         """Take what is on screen away at once, without an animation."""
-        for drawing in (self._leaving, self._overlay):
-            if drawing is not None:
-                drawing.remove()
+        if self._leaving is not None:
+            self._take_away(self._leaving)
+        if self._overlay is not None:
+            if not self._is_fullscreen():
+                self._overlay.hide()
+            self._take_away(self._overlay)
         self._leaving = self._overlay = None
+
+    def _take_away(self, drawing: Drawing):
+        """Remove a drawing, or keep it for later while the video is not fullscreen.
+
+        Kodi leaves the video before it reloads the skin, and crashes when it
+        deletes the controls between the request to remove them and the removal.
+        """
+        if self._is_fullscreen():
+            drawing.remove()
+        else:
+            self._hidden.append(drawing)
+
+    @staticmethod
+    def _is_fullscreen():
+        return xbmc.getCondVisibility("Window.IsActive(fullscreenvideo)")
 
     def _handle_manual_trigger(self):
         """Read the trigger property; if fresh and unseen, call _on_manual_trigger.

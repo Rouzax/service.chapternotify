@@ -35,10 +35,11 @@ def _fake_addon(show_label="true", **overrides):
 
 
 def create(parsed, window=None, **settings):
-    """Draw a chapter, and give the controls that ended up in the window."""
+    """Draw a chapter, and give the controls of it, without the empty image that a reload is noticed by."""
     with patch("resources.lib.overlay.xbmcaddon.Addon", return_value=_fake_addon(**settings)):
         create_chapter_overlay(parsed, window)
-    return getattr(window or xbmcgui.Window(VIDEO_WINDOW), "controls")
+    controls = getattr(window or xbmcgui.Window(VIDEO_WINDOW), "controls")
+    return [control for control in controls if getattr(control, "filename", None) != ""]
 
 
 def texts(controls):

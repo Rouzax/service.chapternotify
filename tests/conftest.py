@@ -90,11 +90,17 @@ class _FakeWindow:
         raise RuntimeError("Non-Existent Control %d" % number)
 
     def removeControls(self, controls):
-        """Like Kodi, which raises when a skin reload has deleted the controls."""
+        """Like Kodi, which looks for the number only and then deletes what it was given."""
         for control in controls:
-            if control not in self.controls:
+            if control.number not in [other.number for other in self.controls]:
                 raise RuntimeError("Control does not exist in window")
+            control.crash_if_deleted()
             self.controls.remove(control)
+
+    def reload_skin(self):
+        for control in self.controls:
+            control.deleted = True
+        self.controls.clear()
 
 
 class _FakeWindowDialog(_FakeWindow):
@@ -125,22 +131,41 @@ class _FakeControl:
         self.place = (x, y, width, height)
         self.calls = []
         self.number = 0
+        self.deleted = False
         self.visible = True
         self.condition = ""
         self.animations = []
 
+    def crash_if_deleted(self):
+        assert not self.deleted, "Kodi would crash: this control was deleted"
+
     def getId(self):
         return self.number
 
+    def getX(self):
+        return self.place[0]
+
+    def getY(self):
+        return self.place[1]
+
+    def getWidth(self):
+        return self.place[2]
+
+    def getHeight(self):
+        return self.place[3]
+
     def setVisible(self, visible):
+        self.crash_if_deleted()
         self.calls.append("setVisible")
         self.visible = visible
 
     def setVisibleCondition(self, condition, allowHiddenFocus=False):
+        self.crash_if_deleted()
         self.calls.append("setVisibleCondition")
         self.condition = condition
 
     def setAnimations(self, animations):
+        self.crash_if_deleted()
         self.calls.append("setAnimations")
         self.animations = animations
 

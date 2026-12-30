@@ -129,11 +129,47 @@ def test_the_next_video_shows_its_first_chapter(scene):
     assert scene.tick(1) == []
 
 
-def test_the_service_ending_removes_it_at_once(scene):
+def test_the_service_ending_hides_it(scene):
+    """Removing waits for Kodi's own thread, which can be the one that waits for the service."""
     scene.tick()
     scene.done.clear()
     scene.player.cleanup()
-    assert scene.done == ["remove 1"]
+    assert scene.done == ["hide 1"]
+
+
+def test_controls_are_only_removed_while_the_video_is_fullscreen(scene, fullscreen):
+    """A reload of the skin leaves the video first, and deletes controls that Kodi then still has to remove."""
+    fullscreen.return_value = True
+    scene.tick()
+    fullscreen.return_value = False
+    assert scene.tick(5) == ["hide 1"]
+    assert scene.tick(1) == []
+    scene.player.onPlayBackStopped()
+    assert scene.tick(1) == []
+    fullscreen.return_value = True
+    assert scene.tick(1) == ["remove 1"]
+    assert scene.tick(1) == []
+
+
+def test_after_a_stop_it_hides_at_once_and_goes_with_the_next_video(scene, fullscreen):
+    fullscreen.return_value = True
+    scene.tick()
+    scene.player.onPlayBackStopped()
+    fullscreen.return_value = False
+    assert scene.tick() == ["hide 1"]
+    scene.chapter = 2
+    scene.player._active = True
+    fullscreen.return_value = True
+    assert scene.tick(9) == ["remove 1", "show 2"]
+
+
+@pytest.mark.parametrize("value, seconds", [("15", 15), ("", 5), ("x", 5)])
+def test_the_duration_is_read_when_the_service_starts(value, seconds):
+    addon = MagicMock()
+    addon.getSetting.side_effect = lambda key: value if key == "duration" else ""
+    with patch.object(player_module.xbmcaddon, "Addon", return_value=addon), \
+            patch.object(player_module.keymap, "sync"):
+        assert ChapterPlayer()._duration == seconds
 
 
 def test_one_that_was_lost_in_a_skin_reload_is_drawn_again(scene):

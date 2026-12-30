@@ -4,6 +4,8 @@
 # The stubs in conftest.py have more than the real classes.
 # pyright: reportAttributeAccessIssue=false
 import re
+import weakref
+from types import SimpleNamespace
 
 import pytest
 import xbmcgui
@@ -34,7 +36,9 @@ def draw(*items, position="top_left", texts=None, show_background=True, animatio
 
 
 def controls():
-    return xbmcgui.Window(VIDEO_WINDOW).controls
+    """What is in the video window, without the empty image that a reload is noticed by."""
+    return [control for control in xbmcgui.Window(VIDEO_WINDOW).controls
+            if getattr(control, "filename", None) != ""]
 
 
 def drawn():
@@ -203,15 +207,41 @@ def test_a_reload_of_the_skin_while_drawing_ends_it(monkeypatch, lost_after):
 
 def test_a_reload_that_follows_at_once_is_noticed(monkeypatch):
     """Kodi can add the controls and start on the reload in one go."""
-    monkeypatch.setattr(drawing_module.xbmc, "sleep", lambda ms: controls().clear())
+    monkeypatch.setattr(drawing_module.xbmc, "sleep", lambda ms: xbmcgui.Window(VIDEO_WINDOW).reload_skin())
     monkeypatch.setattr(xbmcgui.ControlImage, "setAnimations", lambda *args: pytest.fail("a setter"))
     with pytest.raises(ControlsGone):
         draw(BOX)
 
 
+def _other_addon_draws():
+    """After a reload the numbers start again, so these get the ones that ours had."""
+    others: list = [xbmcgui.ControlImage(5, 5, 50, 50, "other.png") for _ in range(4)]
+    xbmcgui.Window(VIDEO_WINDOW).addControls(others)
+    return others
+
+
+def test_removing_leaves_the_controls_of_another_addon_alone():
+    drawing = draw(BOX, TITLE)
+    xbmcgui.Window(VIDEO_WINDOW).reload_skin()
+    others = _other_addon_draws()
+    drawing.remove()
+    assert controls() == others
+
+
+def test_a_control_of_another_addon_is_not_taken_for_ours(monkeypatch):
+    def reload(ms):
+        xbmcgui.Window(VIDEO_WINDOW).reload_skin()
+        _other_addon_draws()
+    monkeypatch.setattr(drawing_module.xbmc, "sleep", reload)
+    with pytest.raises(ControlsGone):
+        draw(BOX, TITLE)
+    assert len(controls()) == 4
+    assert all(control.calls == [] for control in controls())
+
+
 def test_removing_survives_a_reload_of_the_skin():
     drawing = draw(BOX)
-    controls().clear()
+    xbmcgui.Window(VIDEO_WINDOW).reload_skin()
     drawing.remove()
     assert drawn() == ""
 
@@ -249,3 +279,69 @@ def test_an_error_halfway_through_adding_leaves_nothing_behind(monkeypatch):
     with pytest.raises(RuntimeError, match="no"):
         draw(BOX, LINE)
     assert controls() == [] and drawn() == ""
+
+
+class _LookupWindow:
+    """Like Kodi, whose looked-up control is freed together with the Window object it came from."""
+
+    def __init__(self, window_id):
+        self._window = xbmcgui.Window(window_id)
+
+    def __getattr__(self, name):
+        return getattr(self._window, name)
+
+    def getControl(self, number):
+        control, owner = self._window.getControl(number), weakref.ref(self)
+
+        class _Found:
+            def __getattr__(self, name):
+                assert owner() is not None, "Kodi would crash: the Window object is gone"
+                return getattr(control, name)
+        return _Found()
+
+
+def test_a_looked_up_control_is_used_while_its_window_object_exists(monkeypatch):
+    monkeypatch.setattr(drawing_module, "xbmcgui", SimpleNamespace(
+        Window=_LookupWindow, ControlImage=xbmcgui.ControlImage))
+    drawing = draw(BOX)
+    assert len(controls()) == 1
+    drawing.remove()
+    assert controls() == []
+
+
+@pytest.mark.parametrize("moment", range(1, 7))
+def test_a_reload_while_waiting_for_kodi_is_noticed(monkeypatch, moment):
+    """Kodi lets an add-on in between two frames; a reload can run before that."""
+    waits = []
+
+    def wait_for_kodi(condition):
+        waits.append(condition)
+        if len(waits) == moment:
+            xbmcgui.Window(VIDEO_WINDOW).reload_skin()
+        return True
+    monkeypatch.setattr(drawing_module.xbmc, "getCondVisibility", wait_for_kodi)
+    with pytest.raises(ControlsGone):
+        draw(BOX, TITLE)
+    assert controls() == []
+
+
+def test_texts_made_before_a_reload_are_never_shown(monkeypatch):
+    """They keep the font of before the reload, which Kodi has freed, and drawing one would crash it."""
+    window = xbmcgui.Window(VIDEO_WINDOW)
+    add, made = window.addControls, []
+
+    def add_after_a_reload(new):
+        if any(hasattr(control, "font") for control in new):
+            window.reload_skin()
+            made.extend(new)
+        add(new)
+    monkeypatch.setattr(window, "addControls", add_after_a_reload, raising=False)
+    with pytest.raises(ControlsGone):
+        draw(BOX, TITLE)
+    assert made and not any(control.visible for control in made)
+    assert window.controls == []
+
+
+def test_removing_leaves_nothing_in_the_window():
+    draw(BOX, TITLE).remove()
+    assert xbmcgui.Window(VIDEO_WINDOW).controls == []

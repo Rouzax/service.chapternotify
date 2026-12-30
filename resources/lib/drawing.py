@@ -50,6 +50,10 @@ def clear_drawn() -> None:
     xbmcgui.Window(HOME_WINDOW).clearProperty(DRAWN_PROPERTY)
 
 
+def _place_of(control: Any) -> Tuple[int, int, int, int]:
+    return control.getX(), control.getY(), control.getWidth(), control.getHeight()
+
+
 class ControlsGone(RuntimeError):
     """The skin was reloaded while the notification was being drawn."""
 
@@ -101,10 +105,12 @@ class Drawing:
         try:
             for control in controls:
                 control.setVisible(False)
-            self._controls = controls
+            marker = self._add_marker() if self._in_video else None
+            self._controls = self._controls + controls
             self._window.addControls(controls)
-            if self._in_video:
+            if marker is not None:
                 xbmc.sleep(_SETTLE_MS)
+                self._alive(marker)
             for control, text in scrolling:
                 control.addLabel(text)
             for control in controls:
@@ -115,6 +121,19 @@ class Drawing:
         except Exception:
             self.remove()
             raise
+
+    def _add_marker(self) -> Any:
+        """An invisible control that is in the window before the others are made.
+
+        A text keeps the font it was made with. After a reload Kodi has freed
+        that font, but can still add the text to the new window, and drawing
+        it would crash. The marker is then gone, while the texts are not.
+        """
+        marker = xbmcgui.ControlImage(0, 0, 1, 1, "")
+        marker.setVisible(False)
+        self._controls = [marker]
+        self._window.addControls([marker])
+        return marker
 
     def hide(self) -> None:
         """Let the controls go with their animation.
@@ -129,25 +148,48 @@ class Drawing:
     def remove(self) -> None:
         self.hide()
         controls, self._controls = self._controls, []
+        ours, gone = [], None
+        for control in controls:
+            try:
+                ours.append(self._alive(control))
+            except ControlsGone as error:
+                gone = error
+        if gone:
+            log.debug("Controls were already gone", event="drawing.gone", error=str(gone))
         try:
-            if controls:
-                self._window.removeControls(controls)
+            if ours:
+                self._window.removeControls(ours)
         except RuntimeError as error:
-            log.debug("Controls were already gone", event="drawing.gone", error=str(error))
+            log.debug("Controls went while removing them", event="drawing.gone", error=str(error))
 
     def _alive(self, control: Any) -> Any:
         """Give the control back if Kodi still has it.
 
         addControls waits for Kodi's own thread. When that is reloading the
         skin, the controls are gone before the call returns, and a setter
-        would crash Kodi. Only a new Window object asks Kodi: the one that
-        added the controls answers from its own list.
+        would crash Kodi. Removing one that is gone would too, when another
+        add-on has a control with the same number by then, so the place is
+        compared as well.
+
+        A setter waits until Kodi lets add-ons in between two frames, and a
+        reload can run before that. getControl does not wait for it, so a call
+        that does goes first: Kodi then stays open for a few milliseconds,
+        which is enough for the check and the setter.
+
+        Only a new Window object asks Kodi: the one that added the controls
+        answers from its own list.
         """
         if self._in_video:
+            xbmc.getCondVisibility("Window.IsActive(fullscreenvideo)")
+            # Kept in a variable: Kodi frees what getControl gives together
+            # with the Window object, and using it after that crashes.
+            window = xbmcgui.Window(VIDEO_WINDOW)
             try:
-                xbmcgui.Window(VIDEO_WINDOW).getControl(control.getId())
+                found = window.getControl(control.getId())
             except RuntimeError as error:
                 raise ControlsGone(str(error)) from error
+            if _place_of(found) != _place_of(control):
+                raise ControlsGone("Control %d is not ours" % control.getId())
         return control
 
     @staticmethod
