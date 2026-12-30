@@ -1,6 +1,58 @@
 Chapter Notify Changelog
 ========================
 
+v0.9.0 (2026-12-30)
+--------------------------
+New Features:
+  - Other add-ons can give the notification their own look for a video they
+    start, and choose its position, duration, record label and whether it
+    appears by itself. They write a JSON request to the Home window property
+    ChapterNotify.Request; a look is a folder with look.json and images. The
+    request counts for one playback, needs no library path, and never
+    changes the user's settings.
+  - A skin can draw the notification itself. It sets
+    ChapterNotify.DrawnBySkin to its own id and reads the texts, layout,
+    position and theme colours from ChapterNotify.* Home properties.
+  - Both are published as interface 1: within it no name is removed or gets
+    another meaning.
+  - New setting "Allow add-ons to change the look" (Display, on by default).
+  - Documentation site for users and developers, with examples to copy.
+
+Improvements:
+  - The remote keeps working while the notification is on screen. It is
+    drawn as controls in Kodi's fullscreen video window (12005) instead of a
+    WindowXMLDialog, which took every key.
+  - The track title asks for font size 30 and the artist for 27, so skins
+    without a font near 33 no longer show a title that touches the line
+    below it.
+
+Bug Fixes:
+  - Fixed: the display duration setting was not used in Manual mode for
+    videos outside the library paths; those always got 5 seconds.
+  - Fixed: a chapter without a name gave an empty box. It now shows its
+    number, in Kodi's own translation of "Chapter 5". Kodi has no names for
+    the chapters of Blu-rays and DVDs.
+  - Fixed: Blu-ray folders and images never matched a library path, because
+    Kodi wraps their address in bluray:// and udf://.
+
+Breaking Changes:
+  - Pressing a key no longer closes the notification early; the key does its
+    normal work in Kodi. Shorten Display duration if it stays too long.
+  - The trigger key is bound in <FullscreenVideo> only, no longer in
+    <global>. Outside fullscreen video the key keeps its own function. The
+    keymap file of an earlier version is replaced at the first start.
+  - The notification shows only while the video is fullscreen.
+  - resources/skins/default/1080i/chapternotify.xml is gone, so a skin that
+    replaced that file has no effect any more. Use the new skin route.
+
+Internal:
+  - New modules: look.py (reads and checks a look), drawing.py (controls in
+    the video window, safe against skin reloads), request.py, skin.py.
+  - onPlayBackStarted ends the state of the previous video, because Kodi
+    does not always report the end of a video that another one replaces.
+  - The MKV tag reader logs file addresses at debug level only.
+  - Coverage floor raised to 77.
+
 v0.8.4 (2026-12-19)
 --------------------------
 Bug Fixes:
