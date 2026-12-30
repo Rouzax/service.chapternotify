@@ -1,13 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Rouzax
-"""Integration-style tests for overlay.create_chapter_overlay.
-
-Patches the addon settings and WindowXMLDialog so we can assert
-which window properties the overlay sets for each layout.
-"""
+"""From a chapter name and the settings to what is drawn, with the real look."""
+import os
 from unittest.mock import MagicMock, patch
 
+import xbmcgui
+
+from resources.lib import overlay
+from resources.lib.drawing import VIDEO_WINDOW
 from resources.lib.overlay import create_chapter_overlay
+
+ADDON_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def _parsed(artist="", track="", label="", raw=""):
@@ -27,50 +30,71 @@ def _fake_addon(show_label="true", **overrides):
     defaults.update(overrides)
     addon = MagicMock()
     addon.getSetting.side_effect = lambda key: defaults.get(key, "")
-    addon.getAddonInfo.return_value = "/fake/path"
+    addon.getAddonInfo.return_value = ADDON_PATH
     return addon
 
 
-def test_full_layout_sets_track_artist_and_label():
-    parsed = _parsed(artist="FISHER", track="Ocean", label="CATCH & RELEASE")
-    with patch("resources.lib.overlay.xbmcaddon.Addon", return_value=_fake_addon()):
-        overlay = create_chapter_overlay(parsed)
-    assert overlay.getProperty("layout") == "full"
-    assert overlay.getProperty("track") == "Ocean"
-    assert overlay.getProperty("artist") == "FISHER"
-    assert overlay.getProperty("label") == "CATCH & RELEASE"
-    assert overlay.getProperty("prefix_track") == "Track:"
-    assert overlay.getProperty("prefix_artist") == "Artist:"
-    assert overlay.getProperty("prefix_label") == "Label:"
+def create(parsed, window=None, **settings):
+    """Draw a chapter, and give the controls that ended up in the window."""
+    with patch("resources.lib.overlay.xbmcaddon.Addon", return_value=_fake_addon(**settings)):
+        create_chapter_overlay(parsed, window)
+    return getattr(window or xbmcgui.Window(VIDEO_WINDOW), "controls")
+
+
+def texts(controls):
+    """The texts on screen, without their shadows."""
+    return [c.text for c in controls if hasattr(c, "text") and c.color != "AA000000"]
+
+
+FULL = _parsed(artist="FISHER", track="Ocean", label="CATCH & RELEASE")
+
+
+def test_full_layout_shows_track_artist_and_label():
+    assert texts(create(FULL)) == ["Track:", "Ocean", "Artist:", "FISHER", "Label:", "CATCH & RELEASE"]
 
 
 def test_medium_layout_when_label_setting_off():
-    parsed = _parsed(artist="FISHER", track="Ocean", label="CATCH & RELEASE")
-    with patch("resources.lib.overlay.xbmcaddon.Addon", return_value=_fake_addon(show_label="false")):
-        overlay = create_chapter_overlay(parsed)
-    assert overlay.getProperty("layout") == "medium"
-    assert overlay.getProperty("track") == "Ocean"
-    assert overlay.getProperty("artist") == "FISHER"
-    # Label stays unset
-    assert overlay.getProperty("label") == ""
+    assert texts(create(FULL, show_label="false")) == ["Track:", "Ocean", "Artist:", "FISHER"]
 
 
 def test_medium_layout_when_parsed_has_no_label():
-    parsed = _parsed(artist="FISHER", track="Ocean")
-    with patch("resources.lib.overlay.xbmcaddon.Addon", return_value=_fake_addon()):
-        overlay = create_chapter_overlay(parsed)
-    assert overlay.getProperty("layout") == "medium"
-    assert overlay.getProperty("track") == "Ocean"
-    assert overlay.getProperty("artist") == "FISHER"
-    assert overlay.getProperty("label") == ""
+    assert texts(create(_parsed(artist="FISHER", track="Ocean"))) == ["Track:", "Ocean", "Artist:", "FISHER"]
 
 
 def test_single_layout_for_raw_chapter():
-    parsed = {"artist": "", "track": "", "label": "", "raw": "Opening ceremony"}
-    with patch("resources.lib.overlay.xbmcaddon.Addon", return_value=_fake_addon()):
-        overlay = create_chapter_overlay(parsed)
-    assert overlay.getProperty("layout") == "single"
-    assert overlay.getProperty("raw") == "Opening ceremony"
-    # No festival fields set in single mode
-    assert overlay.getProperty("track") == ""
-    assert overlay.getProperty("artist") == ""
+    assert texts(create(_parsed(raw="Opening ceremony"))) == ["Opening ceremony"]
+
+
+def test_the_background_can_be_turned_off():
+    images = [os.path.basename(c.filename) for c in create(FULL, show_background="false") if hasattr(c, "filename")]
+    assert images == ["line_fade.png"]
+
+
+def test_the_position_setting_places_the_box():
+    assert create(FULL, position="4")[0].place == (60, 60, 700, 150)
+    xbmcgui.Window(VIDEO_WINDOW).controls.clear()  # type: ignore[attr-defined]
+    assert create(FULL, position="99")[0].place == (610, 810, 700, 150)
+
+
+def _coming_in(**settings):
+    return create(FULL, **settings)[0].animations[0][1]
+
+
+def test_the_animation_comes_from_the_nearest_edge():
+    assert "effect=fade" in _coming_in(animation="0")
+    xbmcgui.Window(VIDEO_WINDOW).controls.clear()  # type: ignore[attr-defined]
+    assert "start=0,80 " in _coming_in(animation="1", position="0")
+    xbmcgui.Window(VIDEO_WINDOW).controls.clear()  # type: ignore[attr-defined]
+    assert "start=0,-80 " in _coming_in(animation="1", position="3")
+
+
+def test_fonts_are_those_of_the_active_skin():
+    with patch.object(overlay, "fonts_for", side_effect=lambda wanted: {key: "f%d" % key[0] for key in wanted}):
+        fonts = {c.text: c.font for c in create(FULL) if hasattr(c, "font")}
+    assert (fonts["Ocean"], fonts["FISHER"], fonts["Track:"]) == ("f33", "f30", "f23")
+
+
+def test_it_can_be_drawn_in_another_window():
+    dialog = xbmcgui.WindowDialog()
+    assert texts(create(FULL, window=dialog))[1] == "Ocean"
+    assert xbmcgui.Window(VIDEO_WINDOW).controls == []  # type: ignore[attr-defined]

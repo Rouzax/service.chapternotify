@@ -44,15 +44,34 @@ def _remove_keymap():
         _notify(32201, xbmcgui.NOTIFICATION_ERROR)
 
 
+class _TestDialog(xbmcgui.WindowDialog):
+    """Holds the example, because without a video there is no video window to draw in."""
+
+    closed = False
+
+    def onAction(self, action):
+        self.closed = True
+
+
 def _test_overlay():
     from resources.lib import log
     from resources.lib.chapters import parse_chapter_name
+    from resources.lib.drawing import HIDE_SECONDS
     from resources.lib.overlay import create_chapter_overlay
     log.init()
 
-    overlay = create_chapter_overlay(parse_chapter_name("FISHER & AR/CO - Ocean [CATCH & RELEASE]"))
-    xbmc.Monitor().waitForAbort(6)
+    monitor = xbmc.Monitor()
+    dialog = _TestDialog()
+    dialog.show()
     try:
-        overlay.close()
-    except RuntimeError:
-        pass
+        drawing = create_chapter_overlay(
+            parse_chapter_name("FISHER & AR/CO - Ocean [CATCH & RELEASE]"), dialog)
+        end = 6.0
+        while end > 0 and not dialog.closed and not monitor.waitForAbort(0.1):
+            end -= 0.1
+        drawing.hide()
+        if end <= 0:
+            monitor.waitForAbort(HIDE_SECONDS)
+        drawing.remove()
+    finally:
+        dialog.close()

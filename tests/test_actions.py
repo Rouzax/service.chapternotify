@@ -2,6 +2,7 @@
 # Copyright (C) 2026 Rouzax
 from unittest.mock import MagicMock, patch
 
+import pytest
 import xbmcgui
 
 from resources.lib import actions
@@ -48,3 +49,62 @@ def test_remove_keymap_when_absent_removes_nothing():
     remove, args = _remove_keymap(installed=False)
     remove.assert_not_called()
     assert args[1] == "#32202"
+
+
+def _test_overlay(waits, key_at=None):
+    """Run "Test overlay". `waits` answers waitForAbort, `key_at` is the wait during which a key comes."""
+    dialogs, seen = [], []
+    drawing = MagicMock()
+
+    def create(parsed, window):
+        dialogs.append(window)
+        seen.append((parsed["artist"], parsed["track"], parsed["label"], window.shown))
+        return drawing
+
+    def wait(seconds):
+        waited.append(seconds)
+        if len(waited) == key_at:
+            dialogs[0].onAction(MagicMock())
+        return waits
+    waited: list = []
+    monitor = MagicMock()
+    monitor.waitForAbort.side_effect = wait
+    with patch("resources.lib.overlay.create_chapter_overlay", side_effect=create), \
+            patch("resources.lib.log.init"), patch.object(actions.xbmc, "Monitor", return_value=monitor):
+        actions.main(["default.py", "test_overlay"])
+    return dialogs[0], drawing, seen, sum(waited)
+
+
+def test_test_overlay_shows_an_example_for_six_seconds():
+    dialog, drawing, seen, waited = _test_overlay(waits=False)
+    assert seen == [("FISHER & AR/CO", "Ocean", "CATCH & RELEASE", True)]
+    assert 6 <= waited < 7
+    drawing.hide.assert_called_once_with()
+    drawing.remove.assert_called_once_with()
+    assert not dialog.shown
+
+
+def test_test_overlay_closes_on_any_key():
+    dialog, drawing, _, waited = _test_overlay(waits=False, key_at=3)
+    assert waited < 1
+    drawing.remove.assert_called_once_with()
+    assert not dialog.shown
+
+
+def test_test_overlay_ends_with_kodi():
+    dialog, drawing, _, waited = _test_overlay(waits=True)
+    assert waited < 1
+    drawing.remove.assert_called_once_with()
+    assert not dialog.shown
+
+
+def test_test_overlay_leaves_no_window_open_after_an_error():
+    opened = []
+
+    def fail(parsed, window):
+        opened.append(window)
+        raise RuntimeError("no")
+    with patch("resources.lib.overlay.create_chapter_overlay", side_effect=fail), \
+            patch("resources.lib.log.init"), pytest.raises(RuntimeError, match="no"):
+        actions.main(["default.py", "test_overlay"])
+    assert not opened[0].shown

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Rouzax
 import time
+from typing import Optional
 
 import xbmc
 import xbmcaddon
@@ -13,6 +14,7 @@ from resources.lib.chapters import (
     parse_chapter_name,
     read_mkv_chapter_tags,
 )
+from resources.lib.drawing import HIDE_SECONDS, Drawing
 from resources.lib.overlay import create_chapter_overlay
 
 MODE_AUTO = 0
@@ -30,8 +32,12 @@ class ChapterPlayer(xbmc.Player):
         self._active = False
         self._current_chapter = -1
         self._playing_file = None
-        self._overlay = None
-        self._overlay_show_time = 0
+        self._overlay: Optional[Drawing] = None
+        self._overlay_show_time = 0.0
+        # A notification whose animation out is running, and when that began.
+        self._leaving: Optional[Drawing] = None
+        self._leaving_since = 0.0
+        self._playback_over = False
         self._duration = 5
         self._trigger_mode = MODE_AUTO
         self._trigger_key = keymap.DEFAULT_KEY
@@ -108,14 +114,24 @@ class ChapterPlayer(xbmc.Player):
         self._deactivate()
 
     def cleanup(self):
+        """The service ends, so there is no next tick."""
         self._deactivate()
+        self._remove_overlay()
 
     def tick(self):
         """Called from the main service loop on an adaptive interval."""
-        # 1. Auto-hide expired overlay (regardless of mode)
-        if self._overlay is not None:
-            if time.time() - self._overlay_show_time >= self._duration:
-                self._dismiss_overlay()
+        # 1. Take away what is over (regardless of mode)
+        now = time.monotonic()
+        if self._playback_over:
+            self._playback_over = False
+            self._remove_overlay()
+        if self._leaving is not None and now - self._leaving_since >= HIDE_SECONDS:
+            self._leaving.remove()
+            self._leaving = None
+        if self._overlay is not None and now - self._overlay_show_time >= self._duration:
+            self._overlay.hide()
+            self._leaving, self._leaving_since = self._overlay, now
+            self._overlay = None
 
         # 2. Handle manual trigger if Manual or Both mode
         if self._trigger_mode in (MODE_MANUAL, MODE_BOTH):
@@ -142,10 +158,10 @@ class ChapterPlayer(xbmc.Player):
                      chapter=chapter_num,
                      total=chapter_info["count"],
                      name=name)
-            self._dismiss_overlay()
+            self._remove_overlay()
             try:
                 self._overlay = create_chapter_overlay(parsed)
-                self._overlay_show_time = time.time()
+                self._overlay_show_time = time.monotonic()
             except Exception as e:
                 log.error("Failed to show overlay",
                           event="overlay.error", error=str(e))
@@ -191,15 +207,16 @@ class ChapterPlayer(xbmc.Player):
         self._active = False
         self._current_chapter = -1
         self._playing_file = None
-        self._dismiss_overlay()
+        # Kodi calls this for an event of the player. Windows are changed in
+        # tick() only, so that there is one order of drawing and removing.
+        self._playback_over = True
 
-    def _dismiss_overlay(self):
-        if self._overlay is not None:
-            try:
-                self._overlay.close()
-            except RuntimeError:
-                pass
-            self._overlay = None
+    def _remove_overlay(self):
+        """Take what is on screen away at once, without an animation."""
+        for drawing in (self._leaving, self._overlay):
+            if drawing is not None:
+                drawing.remove()
+        self._leaving = self._overlay = None
 
     def _handle_manual_trigger(self):
         """Read the trigger property; if fresh and unseen, call _on_manual_trigger.
@@ -241,8 +258,8 @@ class ChapterPlayer(xbmc.Player):
     def _on_manual_trigger(self):
         """Show a fresh overlay on every press.
 
-        Always closes any existing overlay (instantly, no animation) and
-        opens a fresh one. This guarantees visible feedback on every press:
+        Always removes any existing overlay (instantly, no animation) and
+        shows a fresh one. This guarantees visible feedback on every press:
         the user sees the overlay re-appear with its open animation, so they
         always know their input was received.
 
@@ -250,9 +267,6 @@ class ChapterPlayer(xbmc.Player):
         on screen unchanged, which the user perceives as "nothing happened".
         Why not toggle? Toggle dismisses on the second press, which feels
         like the button is broken when the user expected to see the overlay.
-
-        To dismiss manually, press any other key (the overlay's onAction
-        handler closes the dialog instantly).
 
         Bypasses the monitored-path filter so the user can summon chapter
         info on any media that has chapters.
@@ -263,17 +277,7 @@ class ChapterPlayer(xbmc.Player):
                       event="manual.noinfo")
             return
 
-        # Instantly dismiss any existing overlay so the new one appears
-        # cleanly. quickclose=true skips the close animation.
-        if self._overlay is not None:
-            log.debug("Manual trigger: replacing overlay",
-                      event="manual.replace")
-            try:
-                self._overlay.setProperty("quickclose", "true")
-                self._overlay.close()
-            except RuntimeError:
-                pass
-            self._overlay = None
+        self._remove_overlay()
 
         filepath = xbmc.getInfoLabel("Player.FilenameAndPath") or self._playing_file or None
         name = self._resolve_chapter_name(
@@ -287,7 +291,7 @@ class ChapterPlayer(xbmc.Player):
                  chapter=chapter_info["chapter"])
         try:
             self._overlay = create_chapter_overlay(parsed)
-            self._overlay_show_time = time.time()
+            self._overlay_show_time = time.monotonic()
             # Sync _current_chapter so Auto-mode (in Both) does not immediately
             # re-show the same chapter on the next tick.
             self._current_chapter = chapter_info["chapter"]

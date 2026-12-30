@@ -15,7 +15,7 @@ def test_harness_imports():
     # Stub classes that addon code subclasses
     assert callable(xbmc.Player)
     assert callable(xbmcgui.Window)
-    assert callable(xbmcgui.WindowXMLDialog)
+    assert callable(xbmcgui.WindowDialog)
 
     # Window stub gives functional property storage
     win = xbmcgui.Window(10000)
@@ -26,11 +26,3 @@ def test_harness_imports():
 
     # translatePath is a pass-through (no hidden rewrites)
     assert xbmcvfs.translatePath("special://userdata/keymaps/") == "special://userdata/keymaps/"
-
-    # WindowXMLDialog stub gives functional property storage
-    dlg = xbmcgui.WindowXMLDialog("chapternotify.xml", "")
-    dlg.setProperty("layout", "full")
-    assert dlg.getProperty("layout") == "full"
-    dlg.setProperty("track", "Ocean")
-    assert dlg.getProperty("track") == "Ocean"
-    assert dlg.getProperty("missing") == ""

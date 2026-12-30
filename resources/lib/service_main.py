@@ -2,7 +2,13 @@
 # Copyright (C) 2026 Rouzax
 """The background service: starts the player and monitor, then ticks until Kodi exits."""
 
+import shutil
+
 import xbmc
+import xbmcvfs
+
+# Copies of a window file, one set per skin, that versions up to 0.8.4 made.
+_OLD_COPIES = "special://profile/addon_data/service.chapternotify/skingen"
 
 
 def main():
@@ -10,6 +16,10 @@ def main():
         from resources.lib import log
         log.init()
         log.info("Service starting", event="service.start")
+
+        from resources.lib.drawing import clear_drawn
+        clear_drawn()
+        shutil.rmtree(xbmcvfs.translatePath(_OLD_COPIES), ignore_errors=True)
 
         from resources.lib.player import ChapterMonitor, ChapterPlayer
         player = ChapterPlayer()
@@ -34,4 +44,5 @@ def main():
             break
 
     player.cleanup()
+    clear_drawn()
     log.info("Service stopped", event="service.stop")

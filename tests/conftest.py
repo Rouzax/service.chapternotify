@@ -162,31 +162,6 @@ class _FakeControlFadeLabel(_FakeControl):
         self.text = label
 
 
-class _FakeWindowXMLDialog:
-    """Stub for xbmcgui.WindowXMLDialog so addon dialog classes can subclass it.
-
-    Stores properties in an instance dict so tests can assert what the
-    overlay code wrote. The real Kodi class stores window properties
-    on the dialog's backing window; this dict-backed version is a
-    reasonable test approximation.
-    """
-
-    def __init__(self, *args, **kwargs):
-        self._properties = {}
-
-    def show(self):
-        pass
-
-    def close(self):
-        pass
-
-    def setProperty(self, key, value):
-        self._properties[key] = value
-
-    def getProperty(self, key):
-        return self._properties.get(key, "")
-
-
 # xbmc
 xbmc = _make_module("xbmc")
 xbmc.log = MagicMock()
@@ -207,7 +182,6 @@ xbmc.executeJSONRPC = MagicMock(return_value="{}")
 # xbmcgui
 xbmcgui = _make_module("xbmcgui")
 xbmcgui.Window = _FakeWindow
-xbmcgui.WindowXMLDialog = _FakeWindowXMLDialog
 xbmcgui.WindowDialog = _FakeWindowDialog
 xbmcgui.ControlImage = _FakeControlImage
 xbmcgui.ControlLabel = _FakeControlLabel

@@ -1,36 +1,30 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Rouzax
-"""The overlay's colours are published on the Home window and read from there.
+"""The theme and the opacity the user chose reach the images."""
+import os
 
-Kodi expands a colour's $INFO without a window context, so an unqualified
-Window.Property() is read from whichever window is on top. When something
-redraws the window behind the overlay (a library update during playback),
-the accent and background would come back empty for that frame.
-test_window_xml.py checks that the XML reads them from there.
-"""
-from unittest.mock import patch
+import pytest
 
-import xbmcgui
-
-from resources.lib.overlay import THEME_COLORS, create_chapter_overlay
-from tests.test_overlay_create import _fake_addon, _parsed
+from resources.lib.overlay import THEME_COLORS
+from tests.test_overlay_create import FULL, create
 
 
-def _create(**settings):
-    with patch("resources.lib.overlay.xbmcaddon.Addon",
-               return_value=_fake_addon(**settings)):
-        return create_chapter_overlay(_parsed(artist="FISHER", track="Ocean"))
+def _colors(**settings):
+    return {os.path.basename(c.filename).split("_")[0]: c.color
+            for c in create(FULL, **settings) if hasattr(c, "filename")}
 
 
-def test_colours_are_published_on_the_home_window():
-    _create(theme="2", opacity="50")
-    home = xbmcgui.Window(10000)
-    assert home.getProperty("ChapterNotify.Accent") == THEME_COLORS[2]["accent"]
-    assert home.getProperty("ChapterNotify.AccentGlow") == THEME_COLORS[2]["accentglow"]
-    assert home.getProperty("ChapterNotify.Background") == "7F0D1117"
+@pytest.mark.parametrize("theme", sorted(THEME_COLORS))
+def test_every_theme_colours_the_frame_and_the_line(theme):
+    colors = _colors(theme=str(theme))
+    assert (colors["frame"], colors["line"]) == (THEME_COLORS[theme]["accent"], THEME_COLORS[theme]["accentglow"])
 
 
 def test_unknown_theme_falls_back_to_golden_hour():
-    _create(theme="9")
-    home = xbmcgui.Window(10000)
-    assert home.getProperty("ChapterNotify.Accent") == THEME_COLORS[0]["accent"]
+    assert _colors(theme="9")["frame"] == THEME_COLORS[0]["accent"]
+
+
+@pytest.mark.parametrize("opacity, background", [
+    ("70", "B20D1117"), ("50", "7F0D1117"), ("0", "000D1117"), ("250", "FF0D1117")])
+def test_opacity_is_that_of_the_background(opacity, background):
+    assert _colors(opacity=opacity)["background"] == background

@@ -23,10 +23,10 @@ omit = ["*/__pycache__/*", "tests/*"]
 # change cannot silently lose ground. Raise it when a change earns more; never
 # lower it to make a run pass. Only bites where coverage is requested (CI),
 # so the pre-push hook stays fast.
-fail_under = 61
+fail_under = 73
 
 [tool.vulture]
 paths = ["resources/lib"]
 min_confidence = 80
-# Kodi calls onAction(action) positionally; the overlay closes on any action.
+# Kodi calls onAction(action) positionally; "Test overlay" closes on any action.
 ignore_names = ["action"]
