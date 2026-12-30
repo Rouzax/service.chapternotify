@@ -1,6 +1,14 @@
 Chapter Notify Changelog
 ========================
 
+v0.9.2 (2026-12-30)
+--------------------------
+Breaking Changes:
+  - The look in a request counts only when the add-on that "addon" names
+    requires service.chapternotify in its addon.xml. Without that import, or
+    with an optional one, the notification has the user's normal look. The
+    other values of the request still count.
+
 v0.9.1 (2026-12-30)
 --------------------------
 Bug Fixes:

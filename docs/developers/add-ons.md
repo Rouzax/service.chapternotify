@@ -10,7 +10,8 @@ ask applies to this one video only.
 
 ## Quick start
 
-1. Require Chapter Notify in your `addon.xml`:
+1. Require Chapter Notify in your `addon.xml`. Kodi then installs it together with
+   your add-on, and Chapter Notify only accepts a look from an add-on that does this:
 
     ```xml
     <import addon="service.chapternotify" version="0.9.0"/>
@@ -35,8 +36,10 @@ At the first chapter, the notification appears in the look of the picture above.
 Change `look.json` to make it yours: [Make a look](looks.md).
 
 !!! tip "No requirement wanted?"
-    Leave out step 1. If Chapter Notify is not installed, nothing reads the
-    request and your video plays as usual.
+    Without step 1, or with `optional="true"` in it, you cannot bring your own
+    look: the notification has the user's normal look. The rest of your request
+    still counts, such as the position. If Chapter Notify is not installed,
+    nothing reads the request and your video plays as usual.
 
 ## The request
 
@@ -73,7 +76,7 @@ Leave out a field to follow the user's own settings.
 
 | Field | Value | What it does |
 |---|---|---|
-| `look` | object | Your look: `folder` with [`look.json`](looks.md) and its images, and optionally `colors` that fill or replace colours of `look.json` for this video. The folder has to be inside your add-on's own folder or its `addon_data` folder. |
+| `look` | object | Your look: `folder` with [`look.json`](looks.md) and its images, and optionally `colors` that fill or replace colours of `look.json` for this video. The folder has to be inside your add-on's own folder or its `addon_data` folder, and your `addon.xml` has to require Chapter Notify. |
 | `automatic` | `true` or `false` | `true`: show at every new chapter, also when the user's mode is Manual. `false`: never by itself. If the user has chosen a button, that keeps working either way. |
 | `position` | `bottom_left`, `bottom_center`, `bottom_right`, `top_left`, `top_center` or `top_right` | Where the notification appears. |
 | `duration` | 3 to 15 | How many seconds it stays. |
@@ -125,7 +128,7 @@ to Kodi's log and carries on:
 | The look cannot be used | The rest of the request counts, with the user's normal look. |
 
 Search `kodi.log` for `[ChapterNotify]`. `Request claimed` with `look=True` means
-that your request and your look were read. If the user does not allow other looks, a
-line right after it says so. Seeing nothing? Then the request was not read: check that
-`file` is exactly what you play, and switch on **Advanced > Debug logging** to see
-both addresses.
+that your request and your look were read. With `look=False`, a line just before it says
+why: the user does not allow other looks, or something is wrong with yours. Seeing
+nothing? Then the request was not used. Switch on **Advanced > Debug logging**: the
+line `Request is for another video` means that `file` is not exactly what you play.

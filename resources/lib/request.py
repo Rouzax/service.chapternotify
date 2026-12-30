@@ -11,6 +11,7 @@ import re
 import time
 from typing import Any, List, NamedTuple, Optional, Tuple
 
+import xbmc
 import xbmcaddon
 import xbmcgui
 
@@ -172,7 +173,26 @@ def _folders_of(addon_id: str) -> Tuple[str, ...]:
         addon = xbmcaddon.Addon(addon_id)
     except RuntimeError as error:
         raise LookError("the add-on is not installed") from error
+    if not _requires_us(addon_id):
+        raise LookError("the add-on does not require %s in its addon.xml" % ADDON_ID)
     return addon.getAddonInfo("path"), addon.getAddonInfo("profile")
+
+
+def _requires_us(addon_id: str) -> bool:
+    """Whether an add-on requires Chapter Notify in its addon.xml.
+
+    Kodi's rules for add-ons allow reading the files of one that does without
+    asking the user first. An optional import does not count.
+    """
+    answer = xbmc.executeJSONRPC(json.dumps({
+        "jsonrpc": "2.0", "id": 1, "method": "Addons.GetAddonDetails",
+        "params": {"addonid": addon_id, "properties": ["dependencies"]}}))
+    try:
+        dependencies = json.loads(answer)["result"]["addon"]["dependencies"]
+        return any(isinstance(entry, dict) and entry.get("addonid") == ADDON_ID and entry.get("optional") is False
+                   for entry in dependencies)
+    except (ValueError, KeyError, TypeError):
+        return False
 
 
 def _is_number(value: Any) -> bool:

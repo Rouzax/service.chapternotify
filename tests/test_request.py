@@ -20,8 +20,18 @@ OWN_LOOK = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__
 @pytest.fixture(autouse=True)
 def log():
     with patch.object(request_module, "log") as fake, patch.object(request_module, "looks_allowed", return_value=True), \
-            patch.object(request_module.xbmcaddon, "Addon", side_effect=_addon):
+            patch.object(request_module.xbmcaddon, "Addon", side_effect=_addon), \
+            patch.object(request_module.xbmc, "executeJSONRPC", return_value=_details(US)):
         yield fake
+
+
+US = {"addonid": "service.chapternotify", "version": "0.9.2", "optional": False}
+
+
+def _details(*dependencies):
+    """What Kodi answers about an add-on."""
+    return json.dumps({"id": 1, "jsonrpc": "2.0", "result": {"addon": {
+        "addonid": "script.example", "type": "xbmc.python.script", "dependencies": dependencies}}})
 
 
 def _addon(addon_id):
@@ -221,3 +231,29 @@ def test_an_add_on_without_folders_brings_no_look(log):
         ask(look={"folder": OWN_LOOK})
         request = claim(FILE)
     assert request is not None and request.look is None
+
+
+@pytest.mark.parametrize("answer", (
+    _details(), _details({**US, "optional": True}), _details({**US, "addonid": "script.other"}),
+    _details({"addonid": "service.chapternotify"}), _details(None, 5),
+    '{"error": {"code": -32602, "message": "Invalid params."}, "id": 1}',
+    "", "[]", '{"result": null}', '{"result": {"addon": {"dependencies": null}}}'))
+def test_an_add_on_that_does_not_require_us_brings_no_look(log, answer):
+    """Kodi's rules allow reading the files of an add-on that requires us without asking the user."""
+    ask(position="top_left", look={"folder": OWN_LOOK})
+    with patch.object(request_module.xbmc, "executeJSONRPC", return_value=answer), \
+            patch.object(request_module, "load_look") as load:
+        request = claim(FILE)
+    load.assert_not_called()
+    assert request is not None and request.look is None and request.position == "top_left"
+    assert "does not require" in str(log.warning.call_args)
+
+
+def test_kodi_is_asked_about_the_add_on_that_asks():
+    ask(look={"folder": OWN_LOOK})
+    with patch.object(request_module.xbmc, "executeJSONRPC", return_value=_details(None, US)) as asked:
+        request = claim(FILE)
+    assert request is not None and request.look is not None
+    call = json.loads(asked.call_args[0][0])
+    assert call["method"] == "Addons.GetAddonDetails"
+    assert call["params"] == {"addonid": "script.example", "properties": ["dependencies"]}

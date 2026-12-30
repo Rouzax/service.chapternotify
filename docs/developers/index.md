@@ -5,7 +5,7 @@ which one you need depends on what you make.
 
 | You make | What you can do | Start here |
 |---|---|---|
-| **An add-on that plays videos** | Give the videos that *your add-on* starts their own look, position and duration. | [For add-ons](add-ons.md) |
+| **An add-on that plays videos** | Give the videos that *your add-on* starts their own look, position and duration. For the look, your `addon.xml` has to require Chapter Notify. | [For add-ons](add-ons.md) |
 | **A skin** | Draw the notification yourself, for every video, as part of your skin. | [For skins](skins.md) |
 
 Both need Chapter Notify 0.9.0 or newer.

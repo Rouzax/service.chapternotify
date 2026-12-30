@@ -39,6 +39,7 @@ def test_the_request_is_claimed_without_a_warning():
     with patch.object(module.xbmcaddon, "Addon", return_value=addon), \
             patch.object(module.xbmc.Player, "play", create=True) as play, \
             patch.object(request_module, "load_look", side_effect=lambda folder, colors, within: load_look(LOOK, colors)), \
+            patch.object(request_module, "_requires_us", return_value=True), \
             patch.object(request_module, "log") as log:
         item = MagicMock()
         assert module.play("smb://nas/a.mkv", item, start=30)

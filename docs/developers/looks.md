@@ -124,5 +124,6 @@ A skin can do more, because it [draws the notification itself](skins.md).
 ## Test it
 
 Play a video with chapters through your add-on. If your look does not appear, Kodi's
-log says why, for example `color is not known: 'Acent'`. After changing an image,
+log says why, for example `color is not known: 'Acent'`, or that your add-on
+[does not require Chapter Notify](add-ons.md#quick-start). After changing an image,
 restart Kodi to see the new one.
