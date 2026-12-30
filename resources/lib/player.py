@@ -14,14 +14,21 @@ from resources.lib.chapters import (
     parse_chapter_name,
     read_mkv_chapter_tags,
 )
-from resources.lib.drawing import HIDE_SECONDS, ControlsGone, Drawing
-from resources.lib.overlay import create_chapter_overlay
+from resources.lib.drawing import HIDE_SECONDS, ControlsGone
+from resources.lib.overlay import Notification, create_chapter_overlay
+from resources.lib.request import Request, claim
 
 MODE_AUTO = 0
 MODE_MANUAL = 1
 MODE_BOTH = 2
 
 STALE_THRESHOLD_MS = 3000
+
+# After a jump Kodi starts a little before the time that was asked for, and
+# that can be in the previous chapter. How far past the time the position has
+# to be, and how long to wait for it.
+_START_MARGIN = 0.5
+_START_SECONDS = 5.0
 
 
 class ChapterPlayer(xbmc.Player):
@@ -32,17 +39,22 @@ class ChapterPlayer(xbmc.Player):
         self._active = False
         self._current_chapter = -1
         self._playing_file = None
-        self._overlay: Optional[Drawing] = None
+        self._overlay: Optional[Notification] = None
         self._overlay_show_time = 0.0
         # A notification whose animation out is running, and when that began.
-        self._leaving: Optional[Drawing] = None
+        self._leaving: Optional[Notification] = None
         self._leaving_since = 0.0
         # Hidden, but still to be removed from the video window.
-        self._hidden: List[Drawing] = []
+        self._hidden: List[Notification] = []
         # What could not be drawn yet, and the moment it is too late for it.
         self._waiting: Optional[dict] = None
         self._waiting_until = 0.0
         self._playback_over = False
+        # What another add-on asked for the video that plays.
+        self._request: Optional[Request] = None
+        # The time in the video to wait for, and until when.
+        self._start: Optional[float] = None
+        self._start_until = 0.0
         self._duration = 5
         self._trigger_mode = MODE_AUTO
         self._trigger_key = keymap.DEFAULT_KEY
@@ -90,6 +102,8 @@ class ChapterPlayer(xbmc.Player):
         return 1000
 
     def onAVStarted(self):
+        # Kodi does not always report the end of a video that another one replaces.
+        self._deactivate()
         try:
             filepath = self.getPlayingFile()
         except RuntimeError:
@@ -97,11 +111,16 @@ class ChapterPlayer(xbmc.Player):
 
         log.debug("Playback started", event="playback.start", file=filepath)
 
-        if not self._matches_configured_path(filepath):
+        self._request = claim(filepath)
+        if self._request is None and not self._matches_configured_path(filepath):
             log.debug("Path not monitored", event="playback.skip")
             return
 
-        log.info("Path matched, monitoring chapters", event="playback.match", file=filepath)
+        if self._request is None:
+            log.info("Path matched, monitoring chapters", event="playback.match", file=filepath)
+        elif self._request.start is not None:
+            self._start = self._request.start + _START_MARGIN
+            self._start_until = time.monotonic() + _START_SECONDS
 
         self._load_duration(xbmcaddon.Addon())
         self._current_chapter = -1
@@ -143,7 +162,7 @@ class ChapterPlayer(xbmc.Player):
         if self._leaving is not None and now - self._leaving_since >= HIDE_SECONDS:
             self._take_away(self._leaving)
             self._leaving = None
-        if self._overlay is not None and now - self._overlay_show_time >= self._duration:
+        if self._overlay is not None and now - self._overlay_show_time >= self._display_seconds():
             self._overlay.hide()
             self._leaving, self._leaving_since = self._overlay, now
             self._overlay = None
@@ -154,9 +173,31 @@ class ChapterPlayer(xbmc.Player):
         if self._trigger_mode in (MODE_MANUAL, MODE_BOTH):
             self._handle_manual_trigger()
 
-        # 3. Auto chapter detection: only if Auto/Both AND on a monitored path
-        if self._trigger_mode in (MODE_AUTO, MODE_BOTH) and self._active:
+        # 3. Auto chapter detection: only in a monitored video
+        if self._active and self._shows_by_itself() and self._start_reached():
             self._poll_chapter_change()
+
+    def _shows_by_itself(self):
+        if self._request is not None and self._request.automatic is not None:
+            return self._request.automatic
+        return self._trigger_mode in (MODE_AUTO, MODE_BOTH)
+
+    def _display_seconds(self):
+        if self._request is not None and self._request.duration is not None:
+            return self._request.duration
+        return self._duration
+
+    def _start_reached(self):
+        if self._start is None:
+            return True
+        if time.monotonic() < self._start_until:
+            try:
+                if self.getTime() < self._start:
+                    return False
+            except RuntimeError:
+                return False
+        self._start = None
+        return True
 
     def _poll_chapter_change(self):
         """Existing auto chapter-change detection, extracted from tick()."""
@@ -218,6 +259,8 @@ class ChapterPlayer(xbmc.Player):
         self._active = False
         self._current_chapter = -1
         self._playing_file = None
+        self._request = None
+        self._start = None
         # Kodi calls this for an event of the player. Windows are changed in
         # tick() only, so that there is one order of drawing and removing.
         self._playback_over = True
@@ -226,7 +269,7 @@ class ChapterPlayer(xbmc.Player):
         """Replace what is on screen by the notification for this chapter."""
         self._remove_overlay()
         self._waiting = parsed
-        self._waiting_until = time.monotonic() + self._duration
+        self._waiting_until = time.monotonic() + self._display_seconds()
         self._draw_waiting()
 
     def _draw_waiting(self):
@@ -242,13 +285,18 @@ class ChapterPlayer(xbmc.Player):
         if not self._is_fullscreen():
             return
         try:
-            self._overlay = create_chapter_overlay(self._waiting)
+            self._overlay = create_chapter_overlay(self._waiting, request=self._request)
             self._overlay_show_time = time.monotonic()
         except ControlsGone as e:
             log.debug("Skin reloaded while drawing, trying again",
                       event="overlay.retry", error=str(e))
             return
         except Exception as e:
+            if self._request is not None and self._request.look is not None:
+                log.warning("Look of the add-on cannot be drawn, using ours",
+                            event="overlay.look", addon=self._request.addon, error=str(e))
+                self._request = self._request._replace(look=None)
+                return
             log.error("Failed to show overlay",
                       event="overlay.error", error=str(e))
         self._waiting = None
@@ -263,7 +311,7 @@ class ChapterPlayer(xbmc.Player):
             self._take_away(self._overlay)
         self._leaving = self._overlay = None
 
-    def _take_away(self, drawing: Drawing):
+    def _take_away(self, drawing: Notification):
         """Remove a drawing, or keep it for later while the video is not fullscreen.
 
         Kodi leaves the video before it reloads the skin, and crashes when it

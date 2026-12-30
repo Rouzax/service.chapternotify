@@ -162,3 +162,27 @@ def test_captions_of_the_own_look_are_quieter_than_their_values():
         items = [item for item in load_look(OWN).layouts[name].items if item.kind == "text"]
         for caption, value in zip(items[::2], items[1::2]):
             assert caption.size <= value.size and caption.color == "Caption" != value.color
+
+
+@pytest.mark.parametrize("change", [
+    lambda data: _image(data).update(color=[]),
+    lambda data: _text(data).update(color={}),
+    lambda data: _image(data).update(x=10 ** 400),
+    lambda data: _image(data).update(w=10001),
+    lambda data: _text(data).update(size=10001),
+    lambda data: _text(data).update(text="\ud800"),
+    lambda data: _image(data).update(file="\udcff.png"),
+])
+def test_values_that_kodi_or_python_would_fail_on_are_refused(write, change):
+    with pytest.raises(LookError):
+        load_look(write(change))
+
+
+def test_colours_from_outside_fill_and_replace_those_of_the_look(write):
+    look = load_look(write(lambda data: _image(data).update(color="Set")), {"Set": "FF00FF00", "Text": "FF000000"})
+    assert look.colors == {"Bg": "FF191B1C", "Text": "FF000000", "Set": "FF00FF00"}
+
+
+def test_a_wrong_colour_from_outside_is_refused(write):
+    with pytest.raises(LookError):
+        load_look(write(), {"Bg": "red"})

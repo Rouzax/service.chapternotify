@@ -92,6 +92,10 @@ msgctxt "#32020"
 msgid "Show record label"
 msgstr ""
 
+msgctxt "#32021"
+msgid "Allow add-ons to change the look"
+msgstr ""
+
 
 # =============================================================================
 # Option Labels (32030-32049)
@@ -195,6 +199,10 @@ msgstr ""
 
 msgctxt "#32060"
 msgid "Show the record label line when the chapter name includes a [Label] tag. When off, the overlay shrinks to a 2-line layout."
+msgstr ""
+
+msgctxt "#32061"
+msgid "An add-on that starts a video, such as CrateDigger, can show the notification in its own style for that video. When off, your own theme is always used."
 msgstr ""
 
 msgctxt "#32100"

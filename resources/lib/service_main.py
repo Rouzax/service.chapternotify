@@ -19,6 +19,8 @@ def main():
 
         from resources.lib.drawing import clear_drawn
         clear_drawn()
+        from resources.lib import skin
+        skin.announce()
         shutil.rmtree(xbmcvfs.translatePath(_OLD_COPIES), ignore_errors=True)
 
         from resources.lib.player import ChapterMonitor, ChapterPlayer
@@ -45,4 +47,5 @@ def main():
 
     player.cleanup()
     clear_drawn()
+    skin.withdraw()
     log.info("Service stopped", event="service.stop")

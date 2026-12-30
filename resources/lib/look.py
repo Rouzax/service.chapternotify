@@ -8,7 +8,7 @@ What load_look returns can be drawn without further checks.
 import json
 import os
 import re
-from typing import Any, Dict, NamedTuple, Tuple
+from typing import Any, Dict, NamedTuple, Optional, Tuple
 
 import xbmcvfs
 
@@ -22,6 +22,10 @@ _COLOR = re.compile(r"[0-9A-Fa-f]{8}\Z")
 _PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
 _TEXTS = ("track", "artist", "label", "raw")
 _ALIGNMENTS = ("left", "center", "right")
+# Far beyond any screen, and small enough for the numbers in Kodi.
+_LARGEST = 10000
+# Kodi crashes on a lone surrogate.
+_SURROGATE = re.compile("[\ud800-\udfff]")
 
 
 class LookError(ValueError):
@@ -58,8 +62,13 @@ class Look(NamedTuple):
     layouts: Dict[str, Layout]
 
 
-def load_look(folder: str) -> Look:
-    """Read the look in a folder, a normal or special:// path."""
+def load_look(folder: str, colors: Optional[Dict[str, Any]] = None) -> Look:
+    """Read the look in a folder, a normal or special:// path.
+
+    `colors` fills or replaces the colours of the look.
+    """
+    if _SURROGATE.search(folder):
+        raise LookError("the folder is no valid text")
     folder = xbmcvfs.translatePath(folder)
     try:
         with open(os.path.join(folder, FILE_NAME), encoding="utf-8") as file:
@@ -71,7 +80,7 @@ def load_look(folder: str) -> Look:
     if _whole(data, "interface") != INTERFACE:
         raise LookError("interface is not %d" % INTERFACE)
 
-    colors = _of_type(data, "colors", dict)
+    colors = {**_of_type(data, "colors", dict), **(colors or {})}
     for name, value in colors.items():
         if not isinstance(value, str) or not _COLOR.match(value):
             raise LookError("colour %s is not AARRGGBB: %r" % (name, value))
@@ -106,7 +115,7 @@ def _item(data, folder, colors) -> Item:
     if condition not in (None, "background"):
         raise LookError("if is not background: %r" % (condition,))
     color = data.get("color", "")
-    if color not in colors and (kind == "text" or "color" in data):
+    if (not isinstance(color, str) or color not in colors) and (kind == "text" or "color" in data):
         raise LookError("color is not known: %r" % (color,))
     base = Item(kind, _whole(data, "x"), _whole(data, "y"), _length(data, "w"), _length(data, "h"),
                 color, with_background=condition is not None)
@@ -114,6 +123,8 @@ def _item(data, folder, colors) -> Item:
         return base._replace(file=_image(data, folder))
 
     text = _of_type(data, "text", str)
+    if _SURROGATE.search(text):
+        raise LookError("text is no valid text: %r" % text)
     for name in _PLACEHOLDER.findall(text):
         if name not in _TEXTS:
             raise LookError("text has an unknown name: %r" % name)
@@ -129,6 +140,8 @@ def _image(data, folder) -> str:
     name = _of_type(data, "file", str)
     # Both kinds of slash on every platform, so that a look works everywhere or nowhere.
     parts = name.split("/")
+    if _SURROGATE.search(name):
+        raise LookError("file is no valid text: %r" % name)
     if "\\" in name or ":" in name or not all(parts) or ".." in parts:
         raise LookError("file is not inside the folder of the look: %r" % name)
     path = os.path.join(folder, *parts)
@@ -149,6 +162,8 @@ def _whole(data, key) -> int:
     # True is an int in Python.
     if not isinstance(value, int) or isinstance(value, bool):
         raise LookError("%s is missing or no whole number" % key)
+    if abs(value) > _LARGEST:
+        raise LookError("%s is beyond %d" % (key, _LARGEST))
     return value
 
 

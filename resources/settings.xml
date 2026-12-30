@@ -148,6 +148,11 @@
                     <default>true</default>
                     <control type="toggle"/>
                 </setting>
+                <setting id="allow_looks" type="boolean" label="32021" help="32061">
+                    <level>0</level>
+                    <default>true</default>
+                    <control type="toggle"/>
+                </setting>
                 <setting id="test_overlay" type="action" label="32019" help="32058">
                     <level>0</level>
                     <data>RunScript(service.chapternotify,test_overlay)</data>

@@ -1,13 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Rouzax
 import os
+from typing import Optional, Union
 
 import xbmcaddon
 
 from resources.lib.drawing import Drawing
 from resources.lib.log import ADDON_ID
 from resources.lib.look import load_look, pick_layout
+from resources.lib.request import Request
+from resources.lib.skin import SkinDrawing, skin_draws
 from resources.lib.skin_fonts import fonts_for
+
+Notification = Union[Drawing, SkinDrawing]
 
 THEME_COLORS = {
     0: {  # Golden Hour
@@ -62,31 +67,59 @@ def _get_position_key(setting_value):
     return positions.get(setting_value, "bottom_center")
 
 
-def create_chapter_overlay(parsed_name, window=None):
-    """Draw the notification for a chapter and return its Drawing.
+def create_chapter_overlay(parsed_name, window=None, request: Optional[Request] = None) -> Notification:
+    """Show the notification for a chapter and return what shows it.
 
     The caller hides it when its time is over, and removes it. `window` is
-    another window than that of the video, such as a dialog.
+    another window than that of the video, such as a dialog. `request` holds
+    what another add-on asked for this video; what it leaves open follows the
+    settings.
     """
     addon = xbmcaddon.Addon(ADDON_ID)
     position = _get_position_key(int(addon.getSetting("position") or "0"))
+    show_label = addon.getSetting("show_label") == "true"
+    look = None
+    if request is not None:
+        position = request.position or position
+        show_label = show_label if request.show_label is None else request.show_label
+        if addon.getSetting("allow_looks") != "false":
+            look = request.look
+
     opacity = min(100, max(0, int(addon.getSetting("opacity") or "70")))
     theme = THEME_COLORS.get(int(addon.getSetting("theme") or "0"), THEME_COLORS[0])
-    animation = "fade"
-    if int(addon.getSetting("animation") or "0") != 0:
-        animation = "slide_down" if position.startswith("top_") else "slide_up"
+    background = "{:02X}".format(int(opacity * 255 / 100)) + _BACKGROUND
+    show_background = addon.getSetting("show_background") == "true"
+    slides = int(addon.getSetting("animation") or "0") != 0
+    wanted = _decide_layout(parsed_name, show_label)
 
-    look = load_look(os.path.join(addon.getAddonInfo("path"), "resources", "look"))
-    wanted = _decide_layout(parsed_name, addon.getSetting("show_label") == "true")
-    layout = look.layouts[pick_layout(look, wanted)]
-    colors = {
-        **look.colors,
-        "ThemeAccent": theme["accent"],
-        "ThemeGlow": theme["accentglow"],
-        "ThemeBackground": "{:02X}".format(int(opacity * 255 / 100)) + _BACKGROUND,
-    }
-    fonts = fonts_for({(item.size, item.bold) for item in layout.items if item.kind == "text"})
-    drawing = Drawing(layout, position, parsed_name, colors, fonts,
-                      addon.getSetting("show_background") == "true", animation, window)
+    if look is None and window is None and skin_draws():
+        drawing: Notification = SkinDrawing({
+            "Position": position,
+            "Layout": wanted,
+            "Track": parsed_name["track"],
+            "Artist": parsed_name["artist"],
+            "Label": parsed_name["label"] if wanted == "full" else "",
+            "Raw": parsed_name["raw"],
+            "Animation": "slide" if slides else "fade",
+            "ShowBackground": "1" if show_background else "",
+            "Accent": theme["accent"],
+            "AccentGlow": theme["accentglow"],
+            "Background": background,
+        })
+    else:
+        if look is None:
+            look = load_look(os.path.join(addon.getAddonInfo("path"), "resources", "look"))
+        layout = look.layouts[pick_layout(look, wanted)]
+        colors = {
+            **look.colors,
+            "ThemeAccent": theme["accent"],
+            "ThemeGlow": theme["accentglow"],
+            "ThemeBackground": background,
+        }
+        animation = "fade"
+        if slides:
+            animation = "slide_down" if position.startswith("top_") else "slide_up"
+        fonts = fonts_for({(item.size, item.bold) for item in layout.items if item.kind == "text"})
+        drawing = Drawing(layout, position, parsed_name, colors, fonts, show_background, animation, window)
     drawing.show()
     return drawing

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # Copyright (C) 2026 Rouzax
 """From a chapter name and the settings to what is drawn, with the real look."""
+import json
 import os
 from unittest.mock import MagicMock, patch
 
@@ -8,7 +9,9 @@ import xbmcgui
 
 from resources.lib import overlay
 from resources.lib.drawing import VIDEO_WINDOW
+from resources.lib.look import load_look
 from resources.lib.overlay import create_chapter_overlay
+from resources.lib.request import Request
 
 ADDON_PATH = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -34,10 +37,10 @@ def _fake_addon(show_label="true", **overrides):
     return addon
 
 
-def create(parsed, window=None, **settings):
+def create(parsed, window=None, request=None, **settings):
     """Draw a chapter, and give the controls of it, without the empty image that a reload is noticed by."""
     with patch("resources.lib.overlay.xbmcaddon.Addon", return_value=_fake_addon(**settings)):
-        create_chapter_overlay(parsed, window)
+        create_chapter_overlay(parsed, window, request)
     controls = getattr(window or xbmcgui.Window(VIDEO_WINDOW), "controls")
     return [control for control in controls if getattr(control, "filename", None) != ""]
 
@@ -99,3 +102,81 @@ def test_it_can_be_drawn_in_another_window():
     dialog = xbmcgui.WindowDialog()
     assert texts(create(FULL, window=dialog))[1] == "Ocean"
     assert xbmcgui.Window(VIDEO_WINDOW).controls == []  # type: ignore[attr-defined]
+
+
+def _other_look(tmp_path):
+    """A look with one text and a colour of the user's theme."""
+    items = [{"type": "text", "x": 0, "y": 0, "w": 300, "h": 40, "text": "> {track}{raw}", "size": 30,
+              "color": "ThemeAccent"}]
+    layout = {"width": 300, "height": 40, "items": items}
+    data = {"interface": 1, "colors": {}, "layouts": {"medium": layout, "single": layout}}
+    (tmp_path / "look.json").write_text(json.dumps(data), encoding="utf-8")
+    return load_look(str(tmp_path))
+
+
+def test_a_request_brings_its_own_look(tmp_path):
+    controls = create(FULL, request=Request("script.example", look=_other_look(tmp_path)), theme="2")
+    assert [(c.text, c.color) for c in controls] == [("> OceanFISHER - Ocean", "FFF87171")]
+
+
+def test_the_setting_keeps_our_look_but_not_our_position(tmp_path):
+    request = Request("script.example", position="top_right", look=_other_look(tmp_path))
+    controls = create(FULL, request=request, allow_looks="false")
+    assert texts(controls)[1] == "Ocean"
+    assert controls[0].place == (1160, 60, 700, 150)
+
+
+def test_a_request_without_values_follows_the_settings():
+    controls = create(FULL, request=Request("script.example"), position="4", show_label="false")
+    assert controls[0].place == (60, 60, 700, 120)
+
+
+def test_the_label_of_a_request_beats_the_setting():
+    assert len(texts(create(FULL, request=Request("script.example", show_label=False)))) == 4
+    xbmcgui.Window(VIDEO_WINDOW).controls.clear()  # type: ignore[attr-defined]
+    assert len(texts(create(FULL, request=Request("script.example", show_label=True), show_label="false"))) == 6
+
+
+def test_the_slide_follows_the_position_of_the_request():
+    controls = create(FULL, request=Request("script.example", position="top_left"), animation="1", position="0")
+    assert "start=0,-80 " in controls[0].animations[0][1]
+
+
+def _skin_draws(skin="skin.estuary"):
+    xbmcgui.Window(10000).setProperty("ChapterNotify.DrawnBySkin", skin)
+
+
+def _published(name):
+    return xbmcgui.Window(10000).getProperty("ChapterNotify." + name)
+
+
+def test_a_skin_that_draws_gets_the_names_and_nothing_is_drawn():
+    _skin_draws()
+    assert create(FULL, animation="1", position="1", theme="3", opacity="100") == []
+    names = ("Show", "Position", "Layout", "Track", "Artist", "Label", "Raw", "Animation", "ShowBackground",
+             "Accent", "AccentGlow", "Background")
+    assert [_published(name) for name in names] == [
+        "1", "bottom_left", "full", "Ocean", "FISHER", "CATCH & RELEASE", "FISHER - Ocean", "slide", "1",
+        "FF60A5FA", "FF93C5FD", "FF0D1117"]
+
+
+def test_a_skin_that_draws_follows_the_values_of_a_request():
+    _skin_draws()
+    create(FULL, request=Request("script.example", position="top_right", show_label=False))
+    assert (_published("Position"), _published("Layout"), _published("Label")) == ("top_right", "medium", "")
+
+
+def test_the_look_of_an_add_on_beats_the_skin(tmp_path):
+    _skin_draws()
+    assert len(create(FULL, request=Request("script.example", look=_other_look(tmp_path)))) == 1
+    assert _published("Show") == ""
+
+
+def test_what_another_skin_left_behind_has_no_effect():
+    _skin_draws("skin.other")
+    assert texts(create(FULL))[1] == "Ocean"
+
+
+def test_the_sample_is_always_drawn_by_us():
+    _skin_draws()
+    assert texts(create(FULL, window=xbmcgui.WindowDialog()))[1] == "Ocean"

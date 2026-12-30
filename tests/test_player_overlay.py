@@ -18,12 +18,14 @@ class _Scene:
         self.chapter = 1
         self.done = []
         self.shown = 0
+        self.requests = []
         self.player = ChapterPlayer()
         self.player._active = True
         self.player._duration = 5
         self.player._trigger_mode = MODE_AUTO
 
-    def create(self, parsed):
+    def create(self, parsed, request=None):
+        self.requests.append(request)
         self.shown += 1
         number = self.shown
         self.done.append("show %d" % number)
