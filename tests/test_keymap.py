@@ -44,16 +44,12 @@ def test_render_yellow_emits_keyboard_and_remote():
     assert "</keymap>" in xml
 
 
-def test_render_emits_both_fullscreenvideo_and_global():
-    """Both scopes are needed: FullscreenVideo for normal playback context,
-    global for when our overlay dialog is the active window."""
-    xml = keymap._render("f1")
-    assert "<FullscreenVideo>" in xml
-    assert "</FullscreenVideo>" in xml
-    assert "<global>" in xml
-    assert "</global>" in xml
-    # The key tag should appear twice - once per scope
-    assert xml.count("<f1>RunScript(service.chapternotify,show)</f1>") == 2
+def test_render_binds_the_key_in_fullscreen_video_only():
+    xml = keymap._render("yellow")
+    assert xml.count("<FullscreenVideo>") == xml.count("</FullscreenVideo>") == 1
+    assert "global" not in xml
+    # Once for the keyboard and once for the remote.
+    assert xml.count("<yellow>RunScript(service.chapternotify,show)</yellow>") == 2
 
 
 def test_render_red_emits_remote():
@@ -264,3 +260,15 @@ def test_sync_key_change_rewrites(tmp_path):
         assert "<green>" in content
         assert "<yellow>" not in content
         ebi.assert_called_once_with("Action(reloadkeymaps)")
+
+
+def test_sync_rewrites_a_file_that_also_binds_the_key_outside_the_video(tmp_path):
+    """What 0.8.4 wrote, with the same key."""
+    binding = "<keyboard><f1>RunScript(service.chapternotify,show)</f1></keyboard>"
+    file = tmp_path / "service.chapternotify.xml"
+    file.write_text("<keymap><FullscreenVideo>%s</FullscreenVideo><global>%s</global></keymap>" % (binding, binding))
+    p1, p2 = _patch_keymap_dir(str(tmp_path))
+    with p1, p2, patch("xbmc.executebuiltin") as ebi:
+        _sync(1, "f1")
+    assert file.read_text() == keymap._render("f1")
+    ebi.assert_called_once_with("Action(reloadkeymaps)")

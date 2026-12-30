@@ -22,7 +22,9 @@ Point Chapter Notify at your concert library folders. When you play a video with
 - **Artist** name (medium)
 - **Label** name (small, dimmed)
 
-The overlay appears for a configurable duration, then slides or fades away. Any button press dismisses it instantly.
+The overlay appears for a configurable duration, then slides or fades away. Your remote keeps controlling the video while it is on screen: you can pause, skip or open Kodi's menu as usual.
+
+The overlay belongs to the fullscreen video. It is not visible while you browse Kodi with the video playing in the background, and Kodi's own menus and dialogs appear on top of it.
 
 ---
 
@@ -32,7 +34,8 @@ The overlay appears for a configurable duration, then slides or fades away. Any 
 - **4 Color Themes** - Golden Hour, Ultraviolet, Ember, and Nightfall with accent border and separator
 - **6 Positions** - Top/bottom × left/center/right
 - **Configurable Background** - Rounded panel with adjustable opacity (0-100%), or disable for floating text
-- **Fade & Slide Animations** - Smooth transitions with instant dismiss on button press
+- **Fade & Slide Animations** - Smooth transitions in and out
+- **Leaves Your Remote Alone** - Every button keeps working while the overlay is on screen
 - **Scrolling Text** - Long track/artist names scroll horizontally while prefixes stay fixed
 - **Multiple Library Paths** - Monitor up to 3 folders
 
@@ -90,8 +93,8 @@ You can choose how the chapter overlay is summoned in **Settings > General > Tri
 
 - **Press to show** - the overlay appears with its open animation.
 - **Press again** - the existing overlay is instantly replaced with a fresh one (you see the open animation again as confirmation that your press was received).
-- **Dismiss with any other button** - the overlay's `onAction` handler closes the dialog instantly when you press any other key.
-- **Outside playback** - pressing the key does nothing. The handler is a silent no-op when there is no active playback or no chapter info available.
+- **Other buttons** - they do what they always do. The overlay goes away by itself when its display duration is over.
+- **Only in fullscreen video** - everywhere else in Kodi the key keeps its normal function. In a video without chapters, pressing it does nothing.
 
 ### Configuring the trigger key
 
@@ -100,7 +103,7 @@ The **Button** setting takes a Kodi keyboard tag (e.g. `f1`, `yellow`, `p`, `bro
 **Common options:**
 - `f1`, `f2`, `f3`, `f4`, `f5`, `f6`, `f7`, `f12` - F-keys with no default Kodi bindings (always safe)
 - `yellow`, `red`, `green`, `blue` - color buttons; only fire on remotes that send those codes via CEC or MCE (many remotes including Logitech Harmony do not)
-- Any letter key - works fine because the addon binds globally and silently does nothing outside playback. Picking a letter that has a Kodi default action (like `e=TVGuide` or `p=Play`) overrides that default everywhere while the addon is enabled - if you also use that default action, pick a different key.
+- Any letter key - if Kodi already uses that letter during fullscreen video, showing the overlay replaces that function there. If you use that function while watching, pick a different key.
 
 **Keys to avoid:**
 - `f8` (Mute), `f9` (Volume Down), `f10` (Volume Up), `f11` (HDR Toggle) - you would lose the volume / HDR shortcut.
@@ -113,7 +116,7 @@ The **Button** setting takes a Kodi keyboard tag (e.g. `f1`, `yellow`, `p`, `bro
 
 ### Keymap file
 
-When you select Manual or Both, the addon writes `userdata/keymaps/service.chapternotify.xml` with bindings in BOTH the `<FullscreenVideo>` and `<global>` sections. The global binding is needed because while the chapter overlay (a modal dialog) is on screen, the active window context is the dialog itself - so without a global binding the keymap lookup would fall through to Kodi's default action for that key.
+When you select Manual or Both, the addon writes `userdata/keymaps/service.chapternotify.xml` with a binding in the `<FullscreenVideo>` section, so the key is only taken while a video plays fullscreen.
 
 The addon manages this file completely: it is rewritten whenever you change the trigger settings, removed when you switch back to Auto-only mode, and the **Remove keymap binding** button in settings deletes it on demand. The addon never reads, modifies, or interferes with any other keymap file in `userdata/keymaps/`.
 

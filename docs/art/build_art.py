@@ -237,7 +237,7 @@ def _scene(size: tuple[int, int], wall: Image.Image, quad: list[tuple[float, flo
 
 def _card(canvas: Image.Image, fonts: Fonts, x: int, y: int, width: int) -> None:
     """The overlay in the full layout as Kodi draws it in Estuary (the
-    proportions of resources/skins/default/1080i/chapternotify.xml), flat and
+    proportions of resources/look/look.json), flat and
     large in front of the wall, with a shadow and an accent halo to lift it."""
     scale = width / 700
     height = round(150 * scale)
