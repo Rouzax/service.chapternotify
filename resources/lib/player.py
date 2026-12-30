@@ -11,6 +11,7 @@ from resources.lib import keymap, log
 from resources.lib.actions import TRIGGER_PROPERTY
 from resources.lib.chapters import (
     get_current_chapter,
+    numbered_name,
     parse_chapter_name,
     read_mkv_chapter_tags,
 )
@@ -242,13 +243,20 @@ class ChapterPlayer(xbmc.Player):
             self._current_chapter = chapter_num
             name = self._resolve_chapter_name(
                 chapter_num, self._playing_file, chapter_info["name"])
-            parsed = parse_chapter_name(name)
+            parsed = self._parse(name, chapter_num)
             log.info("Chapter changed",
                      event="chapter.change",
                      chapter=chapter_num,
                      total=chapter_info["count"],
                      name=name)
             self._show_overlay(parsed)
+
+    @staticmethod
+    def _parse(name, chapter_num):
+        parsed = parse_chapter_name(name)
+        if not parsed["raw"]:
+            parsed["raw"] = numbered_name(chapter_num)
+        return parsed
 
     def _matches_configured_path(self, filepath):
         addon = xbmcaddon.Addon()
@@ -421,7 +429,7 @@ class ChapterPlayer(xbmc.Player):
         filepath = xbmc.getInfoLabel("Player.FilenameAndPath") or self._playing_file or None
         name = self._resolve_chapter_name(
             chapter_info["chapter"], filepath, chapter_info["name"])
-        parsed = parse_chapter_name(name)
+        parsed = self._parse(name, chapter_info["chapter"])
         log.debug("Manual trigger: resolved name",
                   event="manual.resolved",
                   name=name, artist=parsed["artist"])

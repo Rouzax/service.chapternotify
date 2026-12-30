@@ -38,6 +38,17 @@ def get_current_chapter():
     return {"chapter": chapter, "count": count, "name": name}
 
 
+def numbered_name(chapter):
+    """The name for a chapter without one, in Kodi's language: "Chapter 5".
+
+    Kodi gives no names for the chapters of a Blu-ray or a DVD.
+    """
+    text = xbmc.getLocalizedString(25010)
+    if "{0:d}" not in text:
+        text = "Chapter {0:d}"
+    return text.replace("{0:d}", str(chapter))
+
+
 def parse_chapter_name(name):
     """Parse 'Artist - Track [Label]' into structured dict.
 
