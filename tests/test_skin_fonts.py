@@ -880,3 +880,63 @@ def test_overlay_loads_from_the_adapted_copy(monkeypatch):
     overlay.create_chapter_overlay(_parsed(artist="FISHER", track="Ocean"))
     assert created == [("chapternotify.xml", "/gen/service.chapternotify",
                         "default", "1080i")]
+
+
+@pytest.fixture
+def skin_with_fonts(tmp_path, monkeypatch):
+    """Make a skin active that has these fonts, and give the path of its Font.xml."""
+    path = tmp_path / "1080i" / "Font.xml"
+    path.parent.mkdir()
+
+    def _write(*fonts):
+        path.write_text("<fonts><fontset id='Default'>%s</fontset></fonts>" % "".join(
+            "<font><name>%s</name><size>%d</size><filename>%s</filename></font>" % font for font in fonts))
+        monkeypatch.setattr(sf, "_active_fontset", lambda: "Default")
+        monkeypatch.setattr(sf, "_find_skin_font_xml", lambda: str(path))
+        return path
+    return _write
+
+
+OTHER_SKIN = (("small", 22, "Roboto-Regular.ttf"), ("body", 29, "Roboto-Regular.ttf"),
+              ("large", 34, "Roboto-Regular.ttf"), ("head", 37, "Roboto-Bold.ttf"))
+TODAYS_SIZES = {(33, False): "font14", (30, False): "font13", (23, False): "font10"}
+
+
+def test_fonts_for_picks_what_the_anchors_get(skin_with_fonts):
+    skin_with_fonts(*OTHER_SKIN)
+    fonts = sf.fonts_for(TODAYS_SIZES)
+    assert fonts == {(33, False): "large", (30, False): "body", (23, False): "small"}
+
+
+def test_fonts_for_gives_bold_when_it_is_asked_for(skin_with_fonts):
+    skin_with_fonts(*OTHER_SKIN)
+    assert sf.fonts_for([(36, True), (36, False)]) == {(36, True): "head", (36, False): "large"}
+
+
+def test_fonts_for_uses_the_known_names_when_the_skin_has_them(skin_with_fonts):
+    skin_with_fonts(("font14", 40, "a.ttf"), ("font13", 31, "a.ttf"), ("font10", 20, "a.ttf"), ("exact", 33, "a.ttf"))
+    assert sf.fonts_for(TODAYS_SIZES) == TODAYS_SIZES
+
+
+@pytest.mark.parametrize("found", [None, "/does/not/exist/Font.xml"])
+def test_fonts_for_without_a_font_file_gives_standard_names(monkeypatch, found):
+    monkeypatch.setattr(sf, "_find_skin_font_xml", lambda: found)
+    assert sf.fonts_for([(33, False), (30, False), (23, False), (90, True), (5, False)]) == {
+        **TODAYS_SIZES, (90, True): "font14", (5, False): "font10"}
+
+
+@pytest.mark.parametrize("content", ["<fonts", "<fonts></fonts>"])
+def test_fonts_for_survives_a_bad_font_file(skin_with_fonts, content):
+    skin_with_fonts().write_text(content)
+    assert sf.fonts_for([(33, False)]) == {(33, False): "font14"}
+
+
+def test_fonts_for_reads_the_skin_once_until_it_changes(skin_with_fonts, monkeypatch):
+    skin_with_fonts(*OTHER_SKIN)
+    skin = {"id": "skin.one"}
+    monkeypatch.setattr(sf.xbmc, "getSkinDir", lambda: skin["id"])
+    assert sf.fonts_for([(33, False)]) == {(33, False): "large"}
+    skin_with_fonts(("other", 33, "a.ttf"))
+    assert sf.fonts_for([(33, False), (23, False)]) == {(33, False): "large", (23, False): "small"}
+    skin["id"] = "skin.two"
+    assert sf.fonts_for([(33, False)]) == {(33, False): "other"}
