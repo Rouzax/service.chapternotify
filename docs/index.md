@@ -19,6 +19,8 @@ for a few seconds, so you know what is playing without reaching for your phone.
   can make see-through or leave out. [How it looks](how-it-looks.md)
 - **Only where you want it.** Notifications appear by themselves only for videos
   in the folders you choose, not during your movies and series.
+- **Room for other styles.** Add-ons and skins can show the notification in their
+  own style. [For developers](developers/index.md)
 
 ## What you need
 
