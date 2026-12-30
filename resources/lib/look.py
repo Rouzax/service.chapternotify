@@ -1,0 +1,166 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Rouzax
+"""Reads a look: a folder with look.json and the images it names.
+
+A look can come from another add-on, so everything in it is checked here, once.
+What load_look returns can be drawn without further checks.
+"""
+import json
+import os
+import re
+from typing import Any, Dict, NamedTuple, Tuple
+
+import xbmcvfs
+
+INTERFACE = 1
+FILE_NAME = "look.json"
+
+# Colours that follow the theme the user chose, beside those of the look itself.
+THEME_COLORS = ("ThemeAccent", "ThemeGlow", "ThemeBackground")
+
+_COLOR = re.compile(r"[0-9A-Fa-f]{8}\Z")
+_PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
+_TEXTS = ("track", "artist", "label", "raw")
+_ALIGNMENTS = ("left", "center", "right")
+
+
+class LookError(ValueError):
+    """A look that cannot be used. The text names the fault."""
+
+
+class Item(NamedTuple):
+    kind: str
+    x: int
+    y: int
+    w: int
+    h: int
+    # The name of a colour. Empty for an image without a tint.
+    color: str
+    file: str = ""
+    text: str = ""
+    size: int = 0
+    bold: bool = False
+    align: str = "left"
+    upper: bool = False
+    scroll: bool = False
+    shadow: bool = False
+    with_background: bool = False
+
+
+class Layout(NamedTuple):
+    width: int
+    height: int
+    items: Tuple[Item, ...]
+
+
+class Look(NamedTuple):
+    colors: Dict[str, str]
+    layouts: Dict[str, Layout]
+
+
+def load_look(folder: str) -> Look:
+    """Read the look in a folder, a normal or special:// path."""
+    folder = xbmcvfs.translatePath(folder)
+    try:
+        with open(os.path.join(folder, FILE_NAME), encoding="utf-8") as file:
+            data = json.load(file)
+    except (OSError, ValueError, RecursionError) as error:
+        raise LookError("%s cannot be read: %s" % (FILE_NAME, error)) from error
+    if not isinstance(data, dict):
+        raise LookError("%s holds no object" % FILE_NAME)
+    if _whole(data, "interface") != INTERFACE:
+        raise LookError("interface is not %d" % INTERFACE)
+
+    colors = _of_type(data, "colors", dict)
+    for name, value in colors.items():
+        if not isinstance(value, str) or not _COLOR.match(value):
+            raise LookError("colour %s is not AARRGGBB: %r" % (name, value))
+    layouts = _of_type(data, "layouts", dict)
+    for name in ("medium", "single"):
+        if name not in layouts:
+            raise LookError("layout %s is missing" % name)
+    names = {*colors, *THEME_COLORS}
+    return Look(colors, {name: _layout(layouts, name, folder, names)
+                         for name in ("full", "medium", "single") if name in layouts})
+
+
+def pick_layout(look: Look, wanted: str) -> str:
+    """The layout to use: a look may leave out "full", and then shows no record label."""
+    return wanted if wanted in look.layouts else "medium"
+
+
+def _layout(layouts, name, folder, colors) -> Layout:
+    data = _of_type(layouts, name, dict)
+    items = _of_type(data, "items", list)
+    return Layout(_length(data, "width"), _length(data, "height"),
+                  tuple(_item(item, folder, colors) for item in items))
+
+
+def _item(data, folder, colors) -> Item:
+    if not isinstance(data, dict):
+        raise LookError("an item is no object: %r" % (data,))
+    kind = data.get("type")
+    if kind not in ("image", "text"):
+        raise LookError("type is not image or text: %r" % (kind,))
+    condition = data.get("if")
+    if condition not in (None, "background"):
+        raise LookError("if is not background: %r" % (condition,))
+    color = data.get("color", "")
+    if color not in colors and (kind == "text" or "color" in data):
+        raise LookError("color is not known: %r" % (color,))
+    base = Item(kind, _whole(data, "x"), _whole(data, "y"), _length(data, "w"), _length(data, "h"),
+                color, with_background=condition is not None)
+    if kind == "image":
+        return base._replace(file=_image(data, folder))
+
+    text = _of_type(data, "text", str)
+    for name in _PLACEHOLDER.findall(text):
+        if name not in _TEXTS:
+            raise LookError("text has an unknown name: %r" % name)
+    align = data.get("align", "left")
+    if align not in _ALIGNMENTS:
+        raise LookError("align is not one of %s: %r" % (", ".join(_ALIGNMENTS), align))
+    return base._replace(text=text, size=_length(data, "size"), align=align,
+                         bold=_flag(data, "bold"), upper=_flag(data, "upper"),
+                         scroll=_flag(data, "scroll"), shadow=_flag(data, "shadow"))
+
+
+def _image(data, folder) -> str:
+    name = _of_type(data, "file", str)
+    # Both kinds of slash on every platform, so that a look works everywhere or nowhere.
+    parts = name.split("/")
+    if "\\" in name or ":" in name or not all(parts) or ".." in parts:
+        raise LookError("file is not inside the folder of the look: %r" % name)
+    path = os.path.join(folder, *parts)
+    if not os.path.isfile(path):
+        raise LookError("file does not exist: %r" % name)
+    return path
+
+
+def _of_type(data, key, kind) -> Any:
+    value = data.get(key)
+    if not isinstance(value, kind):
+        raise LookError("%s is missing or no %s" % (key, kind.__name__))
+    return value
+
+
+def _whole(data, key) -> int:
+    value = data.get(key)
+    # True is an int in Python.
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise LookError("%s is missing or no whole number" % key)
+    return value
+
+
+def _length(data, key) -> int:
+    value = _whole(data, key)
+    if value <= 0:
+        raise LookError("%s is not above 0" % key)
+    return value
+
+
+def _flag(data, key) -> bool:
+    value = data.get(key, False)
+    if not isinstance(value, bool):
+        raise LookError("%s is not true or false" % key)
+    return value

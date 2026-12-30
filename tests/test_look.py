@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (C) 2026 Rouzax
+"""Reading and checking a look: a folder with look.json and images."""
+import copy
+import json
+import os
+
+import pytest
+
+from resources.lib.look import LookError, load_look, pick_layout
+
+OWN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources", "look")
+
+IMAGE = {"type": "image", "x": 0, "y": 0, "w": 700, "h": 120, "file": "box.png", "color": "Bg"}
+TEXT = {"type": "text", "x": 70, "y": 14, "w": 600, "h": 45, "text": "{track}", "size": 36, "color": "Text"}
+VALID = {
+    "interface": 1,
+    "colors": {"Bg": "FF191B1C", "Text": "FFF5F4ED"},
+    "layouts": {
+        "medium": {"width": 700, "height": 120, "items": [IMAGE, TEXT]},
+        "single": {"width": 700, "height": 80, "items": [TEXT]},
+    },
+}
+
+
+@pytest.fixture
+def write(tmp_path):
+    """Write a look, after a change to a copy of the valid one, and give its folder."""
+    def _write(change=lambda data: None):
+        data = copy.deepcopy(VALID)
+        change(data)
+        (tmp_path / "look.json").write_text(json.dumps(data), encoding="utf-8")
+        (tmp_path / "box.png").write_bytes(b"png")
+        return str(tmp_path)
+    return _write
+
+
+def _image(data):
+    return data["layouts"]["medium"]["items"][0]
+
+
+def _text(data):
+    return data["layouts"]["medium"]["items"][1]
+
+
+def test_a_valid_look_loads(write, tmp_path):
+    look = load_look(write())
+    image, text = look.layouts["medium"].items
+    assert look.colors == VALID["colors"]
+    assert (look.layouts["medium"].width, look.layouts["medium"].height) == (700, 120)
+    assert (image.kind, image.x, image.y, image.w, image.h) == ("image", 0, 0, 700, 120)
+    assert (image.file, image.color, image.with_background) == (str(tmp_path / "box.png"), "Bg", False)
+    assert (text.kind, text.text, text.size, text.color) == ("text", "{track}", 36, "Text")
+    assert (text.bold, text.align, text.upper, text.scroll, text.shadow) == (False, "left", False, False, False)
+
+
+def test_options_are_read(write):
+    def change(data):
+        _text(data).update(bold=True, align="center", upper=True, scroll=True, shadow=True)
+        _image(data)["if"] = "background"
+        del _image(data)["color"]
+    image, text = load_look(write(change)).layouts["medium"].items
+    assert (text.bold, text.align, text.upper, text.scroll, text.shadow) == (True, "center", True, True, True)
+    assert image.with_background and image.color == ""
+
+
+def test_an_unknown_extra_field_is_ignored(write):
+    def change(data):
+        data["author"] = "someone"
+        _text(data)["later"] = 1
+    assert load_look(write(change)).layouts["medium"].items[1].size == 36
+
+
+def test_the_users_theme_colours_can_be_used(write):
+    look = load_look(write(lambda data: _image(data).update(color="ThemeAccent")))
+    assert look.layouts["medium"].items[0].color == "ThemeAccent"
+
+
+def _set(find, **values):
+    return lambda data: find(data).update(values)
+
+
+FAULTS = [
+    ("interface", lambda d: d.update(interface=2)),
+    ("interface", lambda d: d.update(interface=True)),
+    ("colors", lambda d: d.update(colors=[])),
+    ("layouts", lambda d: d.update(layouts=[])),
+    ("medium", lambda d: d["layouts"].pop("medium")),
+    ("single", lambda d: d["layouts"].pop("single")),
+    ("items", lambda d: d["layouts"]["medium"].update(items={})),
+    ("width", lambda d: d["layouts"]["medium"].update(width=0)),
+    ("video", _set(_image, type="video")),
+    ("w", lambda d: _image(d).pop("w")),
+    ("x", _set(_image, x="3")),
+    ("w", _set(_image, w=True)),
+    ("w", _set(_image, w=0)),
+    ("gone.png", _set(_image, file="gone.png")),
+    ("../x.png", _set(_image, file="../x.png")),
+    ("/etc/x.png", _set(_image, file="/etc/x.png")),
+    ("Nope", _set(_image, color="Nope")),
+    ("FFF", lambda d: d["colors"].update(Bg="FFF")),
+    ("middle", _set(_text, align="middle")),
+    ("title", _set(_text, text="{title}")),
+    ("text", _set(_text, text=5)),
+    ("size", _set(_text, size=0)),
+    ("upper", _set(_text, upper="yes")),
+    ("color", lambda d: _text(d).pop("color")),
+    ("rain", lambda d: _text(d).update({"if": "rain"})),
+]
+
+
+@pytest.mark.parametrize("named, change", FAULTS)
+def test_a_fault_is_refused_and_named(write, named, change):
+    with pytest.raises(LookError, match=named):
+        load_look(write(change))
+
+
+def test_a_missing_file_is_refused(tmp_path):
+    with pytest.raises(LookError, match="look.json"):
+        load_look(str(tmp_path))
+
+
+@pytest.mark.parametrize("content", [b"{", b"[]", b"\xff\xfe", b"[" * 100000])
+def test_a_file_that_is_no_json_object_is_refused(tmp_path, content):
+    (tmp_path / "look.json").write_bytes(content)
+    with pytest.raises(LookError, match="look.json"):
+        load_look(str(tmp_path))
+
+
+def test_without_a_full_layout_the_medium_one_is_used(write):
+    look = load_look(write())
+    assert [pick_layout(look, name) for name in ("full", "medium", "single")] == ["medium", "medium", "single"]
+
+
+def test_a_full_layout_is_used_when_there_is_one():
+    assert pick_layout(load_look(OWN), "full") == "full"
+
+
+def test_own_look_has_todays_sizes():
+    layouts = load_look(OWN).layouts
+    assert {name: (layout.width, layout.height) for name, layout in layouts.items()} == {
+        "full": (700, 150), "medium": (700, 120), "single": (700, 80)}
+    places = [(i.text or os.path.basename(i.file), i.x, i.w, i.size) for i in layouts["full"].items]
+    assert places == [
+        ("background_150.png", 0, 700, 0), ("frame_150.png", -2, 704, 0),
+        ("Track:", 30, 100, 23), ("{track}", 130, 540, 33), ("line_fade.png", 30, 640, 0),
+        ("Artist:", 30, 100, 23), ("{artist}", 130, 540, 30),
+        ("Label:", 30, 100, 23), ("{label}", 130, 540, 23)]
+
+
+def _own_items():
+    return [item for layout in load_look(OWN).layouts.values() for item in layout.items]
+
+
+def test_every_image_of_the_own_look_is_used():
+    used = {os.path.basename(item.file) for item in _own_items() if item.file}
+    assert used == {name for name in os.listdir(OWN) if name.endswith(".png")}
+
+
+def test_captions_of_the_own_look_are_quieter_than_their_values():
+    for name in ("full", "medium"):
+        items = [item for item in load_look(OWN).layouts[name].items if item.kind == "text"]
+        for caption, value in zip(items[::2], items[1::2]):
+            assert caption.size <= value.size and caption.color == "Caption" != value.color

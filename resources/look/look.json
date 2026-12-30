@@ -1,0 +1,40 @@
+{
+  "interface": 1,
+  "colors": {"Text": "FFFFFFFF", "Caption": "80FFFFFF", "Quiet": "99FFFFFF"},
+  "layouts": {
+    "full": {
+      "width": 700, "height": 150,
+      "items": [
+        {"type": "image", "x": 0, "y": 0, "w": 700, "h": 150, "file": "background_150.png", "color": "ThemeBackground", "if": "background"},
+        {"type": "image", "x": -2, "y": -2, "w": 704, "h": 154, "file": "frame_150.png", "color": "ThemeAccent", "if": "background"},
+        {"type": "text", "x": 30, "y": 17, "w": 100, "h": 45, "text": "Track:", "size": 23, "color": "Caption", "shadow": true},
+        {"type": "text", "x": 130, "y": 14, "w": 540, "h": 45, "text": "{track}", "size": 33, "color": "Text", "shadow": true, "scroll": true},
+        {"type": "image", "x": 30, "y": 62, "w": 640, "h": 2, "file": "line_fade.png", "color": "ThemeGlow"},
+        {"type": "text", "x": 30, "y": 72, "w": 100, "h": 41, "text": "Artist:", "size": 23, "color": "Caption", "shadow": true},
+        {"type": "text", "x": 130, "y": 70, "w": 540, "h": 41, "text": "{artist}", "size": 30, "color": "Text", "shadow": true, "scroll": true},
+        {"type": "text", "x": 30, "y": 110, "w": 100, "h": 30, "text": "Label:", "size": 23, "color": "Caption"},
+        {"type": "text", "x": 130, "y": 110, "w": 540, "h": 30, "text": "{label}", "size": 23, "color": "Quiet", "scroll": true}
+      ]
+    },
+    "medium": {
+      "width": 700, "height": 120,
+      "items": [
+        {"type": "image", "x": 0, "y": 0, "w": 700, "h": 120, "file": "background_120.png", "color": "ThemeBackground", "if": "background"},
+        {"type": "image", "x": -2, "y": -2, "w": 704, "h": 124, "file": "frame_120.png", "color": "ThemeAccent", "if": "background"},
+        {"type": "text", "x": 30, "y": 17, "w": 100, "h": 45, "text": "Track:", "size": 23, "color": "Caption", "shadow": true},
+        {"type": "text", "x": 130, "y": 14, "w": 540, "h": 45, "text": "{track}", "size": 33, "color": "Text", "shadow": true, "scroll": true},
+        {"type": "image", "x": 30, "y": 62, "w": 640, "h": 2, "file": "line_fade.png", "color": "ThemeGlow"},
+        {"type": "text", "x": 30, "y": 72, "w": 100, "h": 41, "text": "Artist:", "size": 23, "color": "Caption", "shadow": true},
+        {"type": "text", "x": 130, "y": 70, "w": 540, "h": 41, "text": "{artist}", "size": 30, "color": "Text", "shadow": true, "scroll": true}
+      ]
+    },
+    "single": {
+      "width": 700, "height": 80,
+      "items": [
+        {"type": "image", "x": 0, "y": 0, "w": 700, "h": 80, "file": "background_80.png", "color": "ThemeBackground", "if": "background"},
+        {"type": "image", "x": -2, "y": -2, "w": 704, "h": 84, "file": "frame_80.png", "color": "ThemeAccent", "if": "background"},
+        {"type": "text", "x": 30, "y": 20, "w": 640, "h": 40, "text": "{raw}", "size": 33, "color": "Text", "align": "center", "shadow": true, "scroll": true}
+      ]
+    }
+  }
+}
