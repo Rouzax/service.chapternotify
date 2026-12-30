@@ -10,9 +10,23 @@ for that, open the video's on-screen menu: a video with chapters usually shows
 the chapter there. No chapters, or only one? Then Chapter Notify has nothing to
 show.
 
-Any video in which Kodi finds chapters works, such as MKV and MP4.
+Any video in which Kodi finds chapters works: movies, concerts and sets, in files
+such as MKV and MP4, and Blu-rays and DVDs.
+
+## What you see
+
+| The chapter | What you see |
+|---|---|
+| has a name, such as "The Heist" | that name |
+| has a name written as `Artist - Track [Label]` | track, artist and label, each on its own line |
+| has no name | its number, such as "Chapter 5" |
+
+Kodi gets no chapter names from a Blu-ray or DVD, so there you always see the
+number. A movie you converted to MKV can have names.
 
 ## How to write a chapter name
+
+For music, write the name like this to get the artist and the label too:
 
 ```
 Artist - Track [Label]
@@ -25,7 +39,8 @@ Artist - Track [Label]
 | `Intro` | One line: Intro |
 
 The dash needs a space on both sides. With more than one such dash, the first
-one separates the artist from the track.
+one separates the artist from the track. A movie chapter with such a dash is split
+in the same way.
 
 ## Let CrateDigger do it
 

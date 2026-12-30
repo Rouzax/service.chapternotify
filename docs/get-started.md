@@ -2,7 +2,7 @@
 
 After these three steps, Chapter Notify shows its first notification.
 
-You need Kodi 21 (Omega) or newer, and at least one video with named chapters.
+You need Kodi 21 (Omega) or newer, and at least one video with chapters.
 Not sure whether yours has them? See
 [Videos and chapter names](chapter-names.md#does-my-video-have-chapters).
 
@@ -51,7 +51,7 @@ Until you choose a folder, no notification appears by itself.
 1. Open **Settings > Add-ons > My add-ons**, find Chapter Notify and choose
    **Configure**.
 2. Under **General**, select **Library path 1** and choose the folder that holds
-   your concerts or sets. Folders inside it count too.
+   your videos. Folders inside it count too.
 3. Choose **OK**.
 
 ![The General settings with a folder chosen](screenshots/settings-general.png)

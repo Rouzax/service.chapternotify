@@ -2,9 +2,11 @@
 
 # Chapter Notify
 
-**The track name on screen while you watch concerts and DJ sets in Kodi. In our style, or in yours.**
+**The name of every chapter on screen while you watch in Kodi. In our style, or in yours.**
 
-When a new chapter starts, Chapter Notify shows the track, the artist and the record label over the video for a few seconds. Your remote keeps working while it is there.
+When a new chapter starts, Chapter Notify shows its name over the video for a few seconds. Your remote keeps working while it is there.
+
+It works with every video that has chapters: movies, concerts, DJ sets, Blu-rays and DVDs. In a concert or a set you see the track, the artist and the record label. In a movie you see the name of the scene, or "Chapter 5" if the chapters have no names.
 
 Use it as it is, or build it into your own work: an add-on or a skin can show the same notification in its own style.
 
@@ -18,16 +20,16 @@ Use it as it is, or build it into your own work: an add-on or a skin can show th
 
 ## For watching
 
-- **See what is playing** at every new chapter, when you press a button on your remote, or both.
+- **See where you are** at every new chapter, when you press a button on your remote, or both.
 - **Choose how it looks:** four color themes, six positions, slide or fade, and a panel you can make see-through or leave out.
-- **Choose where it appears:** by itself only in up to three folders you pick, so not during your movies and series.
+- **Choose where it appears:** by itself only in up to three folders you pick, such as your concerts but not your series.
 
 ### Install
 
-You need **Kodi 21 (Omega)** or newer, and videos with named chapters such as `Artist - Track [Label]`. [CrateDigger](https://github.com/Rouzax/CrateDigger) can add those to your festival sets, or you can [add them yourself](https://rouzax.github.io/service.chapternotify/chapter-names/).
+You need **Kodi 21 (Omega)** or newer, and videos with chapters. Many movies already have them. For festival sets, [CrateDigger](https://github.com/Rouzax/CrateDigger) can add them with the artist, track and label, and you can [add them yourself](https://rouzax.github.io/service.chapternotify/chapter-names/) to any MKV file.
 
 1. In Kodi, open **Settings > Add-ons > Search**, search for `Chapter Notify` and install it.
-2. Open its settings and choose the folder with your concerts or sets as **Library path 1**. Until you do, nothing appears by itself.
+2. Open its settings and choose the folder with your videos as **Library path 1**. Until you do, nothing appears by itself.
 3. Play a video from that folder.
 
 Kodi keeps it up to date. The [Rouzax Repository](https://github.com/Rouzax/repository.rouzax/releases) gets new versions first; [Get started](https://rouzax.github.io/service.chapternotify/get-started/) explains every way to install.

@@ -1,6 +1,6 @@
 [project]
 site_name = "Chapter Notify"
-site_description = "A Kodi add-on that shows the artist, track and label on screen when a new chapter starts in a concert recording or DJ set."
+site_description = "A Kodi add-on that shows the name of each new chapter on screen, in movies, concerts and DJ sets."
 site_url = "https://rouzax.github.io/service.chapternotify/"
 repo_url = "https://github.com/Rouzax/service.chapternotify"
 repo_name = "Rouzax/service.chapternotify"
