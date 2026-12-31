@@ -1,6 +1,40 @@
 Chapter Notify Changelog
 ========================
 
+v0.9.4 (2026-12-31)
+--------------------------
+New Features:
+  - Added a choice per library path, and one for other videos, for how
+    chapter names are read (settings "names1" to "names3" and "names_other"):
+    split into artist, track and label, or as written. As written also skips
+    the music tags that CrateDigger puts in MKV files. The default is
+    unchanged.
+  - Added "All videos" (setting "all_videos"): notifications appear by
+    themselves in every video with chapters. Off by default.
+  - Added "Show chapter number" (setting "show_number"): the number and the
+    total, such as "6 / 32". Off by default.
+  - Looks can set "margins", keep the proportions of an image ("aspect"),
+    wrap text over lines ("wrap"), show {number} and {total}, and draw an item
+    only with or without a background, a number or a name ("if", also as a
+    list and with "no_" in front).
+  - A request can say how names are read with "names". Skins get the Home
+    properties ChapterNotify.Number, Total, Name and ShowNumber. Interface 1
+    stays the same; these are additions.
+
+Bug Fixes:
+  - Fixed: a name that only holds a number or a time ("Chapter 05",
+    "Hoofdstuk 03", "00:12:31") was shown as a name. It now counts as no name
+    and shows as "Chapter 5". A number above the chapter count, such as 1984,
+    stays.
+  - Fixed: chapter 0, which Kodi reports in the menu of a disc, is ignored.
+  - Fixed: with the record label hidden, a look from an add-on still got its
+    text.
+
+Improvements:
+  - With one library path inside another, the closest one decides.
+  - "Test overlay" shows a track and then a chapter of a movie.
+  - New icon and fanart. The icon has no text, so it can be read in lists.
+
 v0.9.3 (2026-12-31)
 --------------------------
 New Features:

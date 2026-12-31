@@ -81,7 +81,7 @@ Leave out a field to follow the user's own settings.
 | `position` | `bottom_left`, `bottom_center`, `bottom_right`, `top_left`, `top_center` or `top_right` | Where the notification appears. |
 | `duration` | 3 to 15 | How many seconds it stays. |
 | `show_label` | `true` or `false` | Whether the record label shows. |
-| `names` | `artist_track` or `as_written` | *Newer than 0.9.3.* How to read the chapter names. `artist_track`: for music, `Artist - Track [Label]` is split. `as_written`: for movies and series, a name such as "Part 1 - The Beginning" stays whole. |
+| `names` | `artist_track` or `as_written` | *New in 0.9.4.* How to read the chapter names. `artist_track`: for music, `Artist - Track [Label]` is split. `as_written`: for movies and series, a name such as "Part 1 - The Beginning" stays whole. |
 | `start` | seconds | Where in the video your add-on starts playing. See below. |
 | `id` | text | For yourself, to recognise your own request. Chapter Notify does not use it. |
 

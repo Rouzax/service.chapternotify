@@ -58,7 +58,7 @@ You can also choose the position, how long it stays and whether it appears by it
 | ![A chapter number and name in the middle at the bottom, over a skyline](docs/screenshots/look-cinema.jpg) | ![A slanted pink and orange banner with a round logo, over a festival stage](docs/screenshots/look-festival.jpg) | ![A tall light card with a drawn record and a title on two lines](docs/screenshots/look-record-card.jpg) |
 | Quiet text for movies | Loud, from the edge of the screen | A card with a title on two lines |
 
-*Pictures: 28 Days Later (2002), Kaskade at Coachella 2026, Coldplay: A Head Full of Dreams (2018). These looks need a version newer than 0.9.3.* **[Make a look](https://rouzax.github.io/service.chapternotify/developers/looks/)**
+*Pictures: 28 Days Later (2002), Kaskade at Coachella 2026, Coldplay: A Head Full of Dreams (2018). These looks need 0.9.4 or newer.* **[Make a look](https://rouzax.github.io/service.chapternotify/developers/looks/)**
 
 **You make a skin?** Say that your skin draws the notification, and show your own controls with the texts from Chapter Notify. The [example](docs/examples/skin/VideoFullScreen.xml) has the two parts to copy into your `VideoFullScreen.xml`.
 

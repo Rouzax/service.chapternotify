@@ -51,10 +51,10 @@ Head Full of Dreams (2018).*
 [`card.png`](../examples/looks/record-card/card.png) ·
 [`record.png`](../examples/looks/record-card/record.png)
 
-!!! note "Newer than 0.9.3"
+!!! note "New in 0.9.4"
     Cinema, Festival and Record card use options that Chapter Notify 0.9.3 and older
-    do not have. Require the version after 0.9.3 in your `addon.xml` if you use one
-    of them. The same goes for everything marked "newer than 0.9.3" on this page.
+    do not have. Require 0.9.4 in your `addon.xml` if you use one
+    of them. The same goes for everything marked "new in 0.9.4" on this page.
 
 ## The file
 
@@ -103,7 +103,7 @@ position the user or the request chose, so one look works in all six.
 
 ## Margins
 
-*Newer than 0.9.3.* Optional: `"margins"` sets how far the box stays from the edges of
+*New in 0.9.4.* Optional: `"margins"` sets how far the box stays from the edges of
 the screen. It stands next to `"interface"`. A side that you leave out keeps its
 normal value:
 
@@ -163,10 +163,10 @@ Every item has:
 | `"if"` | The item is drawn when |
 |---|---|
 | `"background"` | the user has **Show background** on |
-| `"number"` | the user has **Show chapter number** on. *Newer than 0.9.3.* |
-| `"name"` | the chapter has a name of its own. Without one, `{raw}` is its number, such as "Chapter 5". *Newer than 0.9.3.* |
+| `"number"` | the user has **Show chapter number** on. *New in 0.9.4.* |
+| `"name"` | the chapter has a name of its own. Without one, `{raw}` is its number, such as "Chapter 5". *New in 0.9.4.* |
 
-*Newer than 0.9.3:* put `no_` in front for the opposite, such as `"no_name"`. A list,
+*New in 0.9.4:* put `no_` in front for the opposite, such as `"no_name"`. A list,
 such as `["number", "no_name"]`, means that all of them have to be so.
 
 Many movies have no real chapter names. Use `"name"` and `"no_name"` to show
@@ -178,7 +178,7 @@ that way.
 | Field | Value |
 |---|---|
 | `file` | The name of an image in the folder of the look, such as `white.png` or `parts/bar.png`. |
-| `aspect` | Optional, *newer than 0.9.3*. `stretch` (default) fills `w` and `h`. `keep` shows the whole image in its own proportions, in the middle of that place. `crop` fills the place and cuts off what does not fit. |
+| `aspect` | Optional, *new in 0.9.4*. `stretch` (default) fills `w` and `h`. `keep` shows the whole image in its own proportions, in the middle of that place. `crop` fills the place and cuts off what does not fit. |
 
 Use `keep` for a logo. With `stretch`, a circle becomes an oval in skins that are made
 for wider screens.
@@ -194,12 +194,12 @@ A very small one that is not one plain colour can get a wrong edge.
 
 | Field | Value |
 |---|---|
-| `text` | Your own words and `{track}`, `{artist}`, `{label}` or `{raw}` (the whole chapter name). *Newer than 0.9.3:* `{number}` and `{total}`, the number of the chapter and how many there are. |
+| `text` | Your own words and `{track}`, `{artist}`, `{label}` or `{raw}` (the whole chapter name). *New in 0.9.4:* `{number}` and `{total}`, the number of the chapter and how many there are. |
 | `size` | The size of the letters. |
 | `bold` | Optional, `true` for bold. |
 | `align` | Optional: `left` (default), `center` or `right`. |
 | `scroll` | Optional, `true` to let a text scroll that does not fit. |
-| `wrap` | Optional, *newer than 0.9.3*. `true` to let a text go on at the next line. See below. |
+| `wrap` | Optional, *new in 0.9.4*. `true` to let a text go on at the next line. See below. |
 | `upper` | Optional, `true` for capitals. |
 | `shadow` | Optional, `true` for a dark shadow. |
 
