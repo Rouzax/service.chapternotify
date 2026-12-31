@@ -19,7 +19,7 @@ Open **Settings > Add-ons > My add-ons**, find Chapter Notify and choose
 | Setting | Default | What it does |
 |---|---|---|
 | **Display duration (seconds)** | 10 | How long a notification stays, from 3 to 15 seconds. |
-| **Animation style** | Slide | Slide or Fade. |
+| **Animation style** | Slide | Slide, Slide from the side (newer than 0.9.2) or Fade. [What they do](how-it-looks.md#animation) |
 | **Position** | Top left | One of six places on the screen. |
 | **Background opacity (%)** | 70 | How solid the dark panel is, from 0 to 100. |
 | **Theme** | Ultraviolet | The colour of the border and the line. [See all four](how-it-looks.md#theme) |

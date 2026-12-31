@@ -106,6 +106,8 @@ FAULTS = [
     ("upper", _set(_text, upper="yes")),
     ("color", lambda d: _text(d).pop("color")),
     ("rain", lambda d: _text(d).update({"if": "rain"})),
+    ("left", lambda d: d.update(slide_from="left")),
+    ("slide_from", lambda d: d.update(slide_from=["side"])),
 ]
 
 

@@ -21,7 +21,7 @@ Use it as it is, or build it into your own work: an add-on or a skin can show th
 ## For watching
 
 - **See where you are** at every new chapter, when you press a button on your remote, or both.
-- **Choose how it looks:** four color themes, six positions, slide or fade, and a panel you can make see-through or leave out.
+- **Choose how it looks:** four color themes, six positions, a slide from the top, bottom or side, or a fade, and a panel you can make see-through or leave out.
 - **Choose where it appears:** by itself only in up to three folders you pick, such as your concerts but not your series.
 
 ### Install

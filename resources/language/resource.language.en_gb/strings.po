@@ -133,6 +133,10 @@ msgctxt "#32037"
 msgid "Top left"
 msgstr ""
 
+msgctxt "#32038"
+msgid "Slide from the side"
+msgstr ""
+
 msgctxt "#32040"
 msgid "Golden Hour"
 msgstr ""
@@ -170,7 +174,7 @@ msgid "How long the notification stays on screen"
 msgstr ""
 
 msgctxt "#32053"
-msgid "How the notification appears and disappears"
+msgid "How the notification appears and disappears. Slide comes from the top or bottom of the screen. Slide from the side comes from the left or right; in a center position it comes from the top or bottom."
 msgstr ""
 
 msgctxt "#32054"

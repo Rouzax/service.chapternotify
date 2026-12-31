@@ -19,7 +19,8 @@ _PREFIX = "ChapterNotify."
 # What a skin finds with that prefix. Interface is there while the service
 # runs, Show while there is a notification. The others keep their last value.
 NAMES = ("Interface", "Show", "Position", "Layout", "Track", "Artist", "Label", "Raw",
-         "Animation", "ShowBackground", "Accent", "AccentGlow", "Background")
+         "Animation", "ShowBackground", "Accent", "AccentGlow", "Background",
+         "SlideFrom")
 
 
 def skin_draws() -> bool:
