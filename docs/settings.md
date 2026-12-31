@@ -3,13 +3,17 @@
 ## Settings
 
 Open **Settings > Add-ons > My add-ons**, find Chapter Notify and choose
-**Configure**. A change counts from the next notification.
+**Configure**. A change counts from the next notification. A change of the library
+paths or **All videos** counts from the next video.
 
 ### General
 
 | Setting | Default | What it does |
 |---|---|---|
 | **Library path 1, 2 and 3** | empty | The folders in which notifications appear by themselves. Folders inside them count too. |
+| **Chapter names in path 1, 2 and 3** | Artist and track | How to read the names in that folder. **Artist and track** splits a name such as `Artist - Track [Label]`. **As written** leaves every name whole, for movies and series. [More](chapter-names.md#movies-and-series) |
+| **All videos** | Off | Lets notifications appear by themselves in every video with chapters, not only in your folders. |
+| **Chapter names in other videos** | Artist and track | The same choice for videos outside your folders. |
 | **Mode** | Auto | Whether notifications come by themselves, with a button, or both. [More](when-it-appears.md) |
 | **Button** | `f1` | The button that shows a notification, in Manual and Both. [Choose a button](when-it-appears.md#choose-a-button) |
 | **Remove keymap binding** | | Deletes the file that connects your button to Chapter Notify. Use it before you uninstall. |
@@ -25,8 +29,9 @@ Open **Settings > Add-ons > My add-ons**, find Chapter Notify and choose
 | **Theme** | Ultraviolet | The colour of the border and the line. [See all four](how-it-looks.md#theme) |
 | **Show background** | On | Off removes the panel and the border. |
 | **Show record label** | On | Shows the label on a third line if the chapter has one. |
+| **Show chapter number** | Off | Shows which chapter it is and how many there are, such as "5 / 24". |
 | **Allow add-ons to change the look** | On | Lets an add-on that starts a video, such as CrateDigger, use its own style for that video. When off, add-ons cannot change the style, but they can still choose the position, the duration and whether notifications appear. |
-| **Test overlay** | | Shows a sample with your saved settings. Choose **OK** first if you changed something. |
+| **Test overlay** | | Shows two samples with your saved settings: a track, and a chapter of a movie. Choose **OK** first if you changed something. |
 
 ### Advanced
 
@@ -47,7 +52,8 @@ Check these in order:
    [How to check](chapter-names.md#does-my-video-have-chapters)
 4. **Is the mode Auto or Both?** In Manual nothing appears until you press your
    button.
-5. **Is the video in one of your folders?** Set the mode to **Both** and press
+5. **Is the video in one of your folders?** With **All videos** on it does not have
+   to be. Set the mode to **Both** and press
    your button while the video plays. If a notification appears now, the folder
    is the problem: choose it again, through the same source that you play the
    video from.
@@ -65,8 +71,17 @@ Check these in order:
 
 ### The whole name is on one line
 
-The chapter name is not written as `Artist - Track`. Check that there is a space
-on both sides of the dash. [How to write a chapter name](chapter-names.md#how-to-write-a-chapter-name)
+Either Chapter Notify reads the names in this folder as written, or the name is not
+written as `Artist - Track`.
+
+- Set **Chapter names in path** for that folder, or **Chapter names in other videos**,
+  to **Artist and track**.
+- Check that there is a space on both sides of the dash. [How to write a chapter name](chapter-names.md#how-to-write-a-chapter-name)
+
+### A movie chapter is split into a track and an artist
+
+The name has a dash in it. Set **Chapter names in path** for that folder, or **Chapter
+names in other videos**, to **As written**.
 
 ### Artist and track are swapped
 

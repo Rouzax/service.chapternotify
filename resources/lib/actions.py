@@ -14,6 +14,7 @@ import xbmc
 import xbmcgui
 
 TRIGGER_PROPERTY = "chapternotify.trigger"
+_EXAMPLE_SECONDS = 4.0
 
 
 def main(argv):
@@ -53,9 +54,17 @@ class _TestDialog(xbmcgui.WindowDialog):
         self.closed = True
 
 
+def _examples():
+    """A track as CrateDigger writes it, and a chapter of a movie."""
+    from resources.lib.chapters import parse_chapter_name
+    track = parse_chapter_name("FISHER & AR/CO - Ocean [CATCH & RELEASE]")
+    movie = parse_chapter_name("The Escape")
+    return ({**track, "name": track["raw"], "number": "5", "total": "24"},
+            {**movie, "name": movie["raw"], "number": "12", "total": "24"})
+
+
 def _test_overlay():
     from resources.lib import log
-    from resources.lib.chapters import parse_chapter_name
     from resources.lib.drawing import HIDE_SECONDS
     from resources.lib.overlay import create_chapter_overlay
     log.init()
@@ -64,14 +73,16 @@ def _test_overlay():
     dialog = _TestDialog()
     dialog.show()
     try:
-        drawing = create_chapter_overlay(
-            parse_chapter_name("FISHER & AR/CO - Ocean [CATCH & RELEASE]"), dialog)
-        end = 6.0
-        while end > 0 and not dialog.closed and not monitor.waitForAbort(0.1):
-            end -= 0.1
-        drawing.hide()
-        if end <= 0:
-            monitor.waitForAbort(HIDE_SECONDS)
-        drawing.remove()
+        for example in _examples():
+            drawing = create_chapter_overlay(example, dialog)
+            left = _EXAMPLE_SECONDS
+            while left > 0 and not dialog.closed and not monitor.waitForAbort(0.1):
+                left -= 0.1
+            drawing.hide()
+            if left <= 0:
+                monitor.waitForAbort(HIDE_SECONDS)
+            drawing.remove()
+            if left > 0:
+                break
     finally:
         dialog.close()

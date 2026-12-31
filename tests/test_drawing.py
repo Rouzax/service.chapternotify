@@ -19,18 +19,18 @@ from resources.lib.drawing import (
     box_origin,
     clear_drawn,
 )
-from resources.lib.look import Item, Layout
+from resources.lib.look import Item, Layout, Margins
 
-BOX = Item("image", 0, 0, 700, 150, "Bg", file="/look/box.png", with_background=True)
+BOX = Item("image", 0, 0, 700, 150, "Bg", file="/look/box.png", conditions=("background",))
 LINE = Item("image", 30, 62, 640, 2, "", file="/look/line.png")
 TITLE = Item("text", 130, 14, 540, 45, "Text", text="{track}", size=33)
 COLORS = {"Bg": "B20D1117", "Text": "FFFFFFFF"}
 TEXTS = {"track": "Ocean", "artist": "FISHER", "label": "", "raw": ""}
 
 
-def draw(*items, position="top_left", texts=None, show_background=True, animation="fade", window=None):
+def draw(*items, position="top_left", texts=None, animation="fade", window=None, **on):
     drawing = Drawing(Layout(700, 150, items), position, {**TEXTS, **(texts or {})}, COLORS,
-                      {(33, False): "font14", (36, True): "Bold36"}, show_background, animation, window)
+                      {(33, False): "font14", (36, True): "Bold36"}, {"background": True, "number": False, "name": True, **on}, animation, window)
     drawing.show()
     return drawing
 
@@ -51,6 +51,30 @@ def drawn():
     ("bottom_left", 80, (60, 880)), ("nowhere", 150, (610, 810))])
 def test_the_box_goes_to_its_position(position, height, origin):
     assert box_origin(position, 700, height) == origin
+
+
+@pytest.mark.parametrize("position, origin", [
+    ("bottom_left", (10, 900)), ("bottom_right", (1200, 900)), ("bottom_center", (610, 900)),
+    ("top_left", (10, 40)), ("top_right", (1200, 40)), ("top_center", (610, 40))])
+def test_a_look_can_have_its_own_margins(position, origin):
+    assert box_origin(position, 700, 150, Margins(10, 20, 40, 30)) == origin
+    Drawing(Layout(700, 150, (BOX,)), position, TEXTS, COLORS, {}, {"background": True}, "fade", margins=Margins(10, 20, 40, 30)).show()
+    assert controls()[0].place[:2] == origin
+
+
+@pytest.mark.parametrize("aspect, number", [("stretch", 0), ("crop", 1), ("keep", 2)])
+@pytest.mark.parametrize("color", ["", "Bg"])
+def test_an_image_keeps_its_proportions_when_asked(aspect, number, color):
+    draw(LINE._replace(aspect=aspect, color=color))
+    assert controls()[0].aspect == number
+
+
+def test_a_text_can_wrap():
+    draw(TITLE._replace(wrap=True, shadow=True))
+    shadow, title = controls()
+    assert (type(shadow), type(title)) == (xbmcgui.ControlTextBox, xbmcgui.ControlTextBox)
+    assert (title.text, title.font, title.color, title.place) == ("Ocean", "font14", "FFFFFFFF", (190, 74, 540, 45))
+    assert (shadow.text, shadow.color) == ("Ocean", "AA000000")
 
 
 def test_items_are_drawn_in_their_order_in_the_video_window():
@@ -74,8 +98,16 @@ def test_a_thin_line_does_not_vanish_in_a_small_window():
 
 
 def test_the_background_can_be_left_out():
-    draw(BOX, LINE, show_background=False)
+    draw(BOX, LINE, background=False)
     assert [c.filename for c in controls()] == ["/look/line.png"]
+
+
+@pytest.mark.parametrize("conditions, shown", [
+    ((), True), (("number",), False), (("no_number",), True), (("no_number", "name"), True),
+    (("no_number", "no_name"), False), (("background", "number"), False)])
+def test_an_item_is_drawn_when_all_its_conditions_hold(conditions, shown):
+    draw(LINE._replace(conditions=conditions))
+    assert bool(controls()) is shown
 
 
 @pytest.mark.parametrize("template, texts, shown", [

@@ -4,6 +4,8 @@
 """Tests for chapters.py parsing logic and player._resolve_chapter_name."""
 from unittest.mock import patch
 
+import pytest
+
 from resources.lib import player as player_mod
 from resources.lib.chapters import (
     _CHAPTERS_ID_BYTES,
@@ -11,6 +13,8 @@ from resources.lib.chapters import (
     _TAGS_ID_BYTES,
     _build_formatted_name,
     _find_seekhead_positions,
+    get_current_chapter,
+    is_nameless,
     parse_chapter_name,
 )
 
@@ -294,3 +298,26 @@ def test_resolve_empty_fallback_uses_uid_only():
         result = player_mod.ChapterPlayer._resolve_chapter_name(  # type: ignore[arg-type]
             stub, 3, "/test.mkv", "")
     assert result == "FISHER - Ocean [CATCH & RELEASE]"
+
+
+@pytest.mark.parametrize("chapter, count", [("00", "24"), ("25", "24"), ("-1", "24")])
+def test_a_number_that_no_chapter_has_is_no_chapter(chapter, count):
+    # Kodi gives 0 in the menu of a disc and before the first chapter.
+    labels = {"Player.Chapter": chapter, "Player.ChapterCount": count, "Player.ChapterName": ""}
+    with patch("resources.lib.chapters.xbmc.getInfoLabel", side_effect=labels.get):
+        assert get_current_chapter() is None
+
+
+@pytest.mark.parametrize("name, says_nothing", [
+    ("", True), ("  ", True), ("005", True), ("5", True), ("24", True), ("Chapter 5", True), ("chapter 05", True),
+    ("Kapitel 05", True), ("00:12:31", True), ("00:12:31.000", True), ("12:31", True), ("00:12:31,5", True),
+    ("1984", False), ("25", False), ("Chapter 6", False), ("Chapter 5: The Heist", False), ("The Heist", False),
+    ("00:12:31 - The Escape", False), ("9 to 5", False)])
+def test_a_name_that_says_no_more_than_the_number(name, says_nothing):
+    with patch("resources.lib.chapters.xbmc.getLocalizedString", return_value="Kapitel {0:d}"):
+        assert is_nameless(name, 5, 24) is says_nothing
+
+
+@pytest.mark.parametrize("name", ["Part 1 - The Beginning", "Earth - Air - Fire", "Part 1 - Interview [Director]"])
+def test_a_name_can_stay_as_it_is_written(name):
+    assert parse_chapter_name("en:" + name, split=False) == {"artist": "", "track": "", "label": "", "raw": name}

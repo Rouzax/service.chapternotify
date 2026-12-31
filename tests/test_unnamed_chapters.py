@@ -17,11 +17,11 @@ def player():
     with patch.object(player_module, "log"), \
             patch.object(player_module.xbmcaddon, "Addon", return_value=addon), \
             patch.object(player_module.keymap, "sync"), \
-            patch.object(chapters.xbmc, "getLocalizedString", return_value="Kapitel {0:d}", create=True):
+            patch.object(chapters.xbmc, "getLocalizedString", return_value="Kapitel {0:d}"):
         yield ChapterPlayer()
 
 
-def _shown(player, name, trigger=False):
+def _parsed(player, name, trigger=False):
     info = {"chapter": 5, "count": 24, "name": name}
     with patch.object(player_module, "get_current_chapter", return_value=info), \
             patch.object(player, "_show_overlay") as show:
@@ -29,7 +29,18 @@ def _shown(player, name, trigger=False):
             player._on_manual_trigger()
         else:
             player._poll_chapter_change()
-    return show.call_args[0][0]["raw"]
+    return show.call_args[0][0]
+
+
+def _shown(player, name, trigger=False):
+    return _parsed(player, name, trigger)["raw"]
+
+
+@pytest.mark.parametrize("trigger", (False, True))
+@pytest.mark.parametrize("name", ("", "The Heist", "FISHER - Ocean"))
+def test_the_number_and_the_total_go_along(player, name, trigger):
+    parsed = _parsed(player, name, trigger)
+    assert (parsed["number"], parsed["total"]) == ("5", "24")
 
 
 @pytest.mark.parametrize("trigger", (False, True))
@@ -43,5 +54,5 @@ def test_a_name_stays_as_it_is(player):
 
 
 def test_a_translation_without_the_number_is_not_used(player):
-    with patch.object(chapters.xbmc, "getLocalizedString", return_value="", create=True):
+    with patch.object(chapters.xbmc, "getLocalizedString", return_value=""):
         assert _shown(player, "") == "Chapter 5"

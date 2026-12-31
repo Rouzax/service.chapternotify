@@ -46,15 +46,18 @@ Choose one of these ways. The first is best for most people.
 
 ## 2. Choose your folder
 
-Until you choose a folder, no notification appears by itself.
+Until you choose a folder, or switch on **All videos**, no notification appears by
+itself, except in a video that another add-on starts and wants them for.
 
 1. Open **Settings > Add-ons > My add-ons**, find Chapter Notify and choose
    **Configure**.
 2. Under **General**, select **Library path 1** and choose the folder that holds
    your videos. Folders inside it count too.
-3. Choose **OK**.
+3. Movies or series in that folder? Set **Chapter names in path 1** to **As written**.
+   For music, leave it at **Artist and track**. [The difference](chapter-names.md#movies-and-series)
+4. Choose **OK**.
 
-![The General settings with a folder chosen](screenshots/settings-general.png)
+![The General settings with a folder for festivals and one for movies](screenshots/settings-general.png)
 
 There is room for three folders. Choose them through the same source that you
 play the videos from: Kodi sees `smb://nas/Festivals/` and
@@ -63,7 +66,7 @@ play the videos from: Kodi sees `smb://nas/Festivals/` and
 ## 3. See it work
 
 - **Without a video:** in the settings, open **Display** and choose **Test
-  overlay**. A sample appears.
+  overlay**. Two samples appear, one after the other.
 - **With a video:** play one from your folder. The first notification appears
   within a second or so, and then one at every new chapter.
 

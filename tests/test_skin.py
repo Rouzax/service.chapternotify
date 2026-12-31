@@ -17,7 +17,7 @@ def test_the_published_names_are_an_interface_that_others_rely_on():
     assert skin.INTERFACE == 1
     assert skin.DRAWN_BY_SKIN == "ChapterNotify.DrawnBySkin"
     assert {"Interface", "Show", "Position", "Layout", "Track", "Artist", "Label", "Raw", "Animation",
-            "ShowBackground", "Accent", "AccentGlow", "Background", "SlideFrom"} <= set(skin.NAMES)
+            "ShowBackground", "Accent", "AccentGlow", "Background", "SlideFrom", "Number", "Total", "Name", "ShowNumber"} <= set(skin.NAMES)
 
 
 def test_the_texts_stay_after_it_is_gone_for_the_animation_of_the_skin():

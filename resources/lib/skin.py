@@ -20,7 +20,7 @@ _PREFIX = "ChapterNotify."
 # runs, Show while there is a notification. The others keep their last value.
 NAMES = ("Interface", "Show", "Position", "Layout", "Track", "Artist", "Label", "Raw",
          "Animation", "ShowBackground", "Accent", "AccentGlow", "Background",
-         "SlideFrom")
+         "SlideFrom", "Number", "Total", "Name", "ShowNumber")
 
 
 def skin_draws() -> bool:

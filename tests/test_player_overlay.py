@@ -45,10 +45,11 @@ class _Scene:
 @pytest.fixture
 def scene():
     with patch.object(player_module, "log"), \
-            patch.object(player_module.xbmcaddon, "Addon"), \
+            patch.object(player_module.xbmcaddon, "Addon") as addon, \
             patch.object(player_module.keymap, "sync"), \
             patch.object(player_module.keymap, "parse_mode", return_value=MODE_AUTO), \
             patch.object(player_module.keymap, "normalize_key", return_value="i"):
+        addon.return_value.getSetting.return_value = ""
         made = _Scene()
         with patch.object(player_module, "create_chapter_overlay", side_effect=made.create), \
                 patch.object(player_module.time, "monotonic", side_effect=lambda: made.now), \
@@ -124,7 +125,7 @@ def test_the_next_video_shows_its_first_chapter(scene):
     scene.tick()
     scene.player.onPlayBackEnded()
     with patch.object(scene.player, "getPlayingFile", return_value="/x.mkv", create=True), \
-            patch.object(scene.player, "_matches_configured_path", return_value=True):
+            patch.object(scene.player, "_is_monitored", return_value=True):
         scene.player.onAVStarted()
     scene.player._duration = 5
     assert scene.tick() == ["remove 1", "show 2"]

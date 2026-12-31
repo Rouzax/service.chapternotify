@@ -64,18 +64,19 @@ def test_a_request_is_claimed_once_and_absent_values_stay_open(log):
     ask()
     request = claim(FILE)
     assert request is not None
-    assert request == ("script.example", None, None, None, None, None, None)
+    assert request == ("script.example", None, None, None, None, None, None, None)
     assert not left()
     assert claim(FILE) is None
     log.warning.assert_not_called()
 
 
 def test_all_values_are_read():
-    ask(id="x", start=1834.5, automatic=False, position="bottom_right", duration=5, show_label=False,
+    ask(id="x", start=1834.5, automatic=False, position="bottom_right", duration=5, show_label=False, names="as_written",
         look={"folder": OWN_LOOK, "colors": {"Text": "FF000000"}}, later="unknown fields are ignored")
     request = claim(FILE)
     assert request is not None and request.look is not None
     assert request[:6] == ("script.example", 1834.5, False, "bottom_right", 5, False)
+    assert request.names == "as_written"
     assert request.look.colors["Text"] == "FF000000"
 
 
@@ -125,6 +126,7 @@ def test_no_valid_json_is_ignored_with_one_warning(log, raw):
     ("automatic", 1), ("automatic", "true"),
     ("position", "middle"), ("position", []), ("position", 4),
     ("duration", 2), ("duration", 16), ("duration", "5"), ("duration", True),
+    ("names", "music"), ("names", 1), ("names", []),
     ("show_label", 0), ("show_label", "no"),
     ("look", "folder"), ("look", {}), ("look", {"folder": 5}), ("look", {"folder": "/nowhere"}),
     ("look", {"folder": "\ud800"}), ("look", {"folder": OWN_LOOK, "colors": []}),

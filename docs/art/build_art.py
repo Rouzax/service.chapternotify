@@ -13,20 +13,26 @@ docs/assets/banner.png (1600x400, the README and forum banner) and
 docs/assets/social-preview.png (1280x640; GitHub has no API for it, so upload
 it by hand under Settings > General > Social preview).
 
-All three show the same picture beside the name and the tagline: one festival
-set as a wall of frames, one per chapter in playing order, running off to the
+The banner and the preview show what the add-on is for: a movie, a concert and
+a DJ set side by side, each with a notification in another look. Two of those
+looks are drawn from docs/examples/looks, so a change there shows up here.
+
+The fanart shows one festival set beside the name and the tagline, as a wall of frames, one per chapter in playing order, running off to the
 right in perspective and dimmed. A few chapters are lit in the accent and
 tagged with their track, and the chapter playing is a large tile holding the
 README's overlay screenshot (docs/assets/screenshot-overlay.png, a real Kodi
-capture with the real overlay). The fanart dims the wall furthest, because
-Kodi draws the add-on's details over it.
+capture with the real overlay). It is dimmed, because Kodi draws the add-on's
+details over it.
 
 Inputs that are not in the repository:
 
 - Frames (--frames, default _temp/art-frames): 01.jpg, 02.jpg, ... one still
   per chapter of the set in the screenshot, taken from the middle of each
-  chapter with ffmpeg (-ss <time> -frames:v 1 -vf scale=640:-1). They are
-  other people's footage, so they are not committed.
+  chapter with ffmpeg (-ss <time> -frames:v 1 -vf scale=640:-1). Beside them
+  movie.jpg (Master and Commander, 0:04:04, without the black bars),
+  concert.jpg (Coldplay: A Head Full of Dreams, 0:06:40) and set.jpg (Kaskade
+  at Coachella 2026, 0:25:00, without the logo at the bottom), 1920 wide. They are other people's footage, so
+  they are not committed.
 - Fonts (--fonts, default _temp/icon-assets/fonts): BebasNeue-Regular.ttf and
   BarlowCondensed-Bold.ttf, the icon's fonts, both under the SIL Open Font
   License. The text is rendered into the images, so no font ships.
@@ -41,6 +47,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import json
 import os
 from collections.abc import Sequence
 
@@ -51,11 +58,13 @@ from PIL import (
     ImageEnhance,
     ImageFilter,
     ImageFont,
+    ImageOps,
     ImageStat,
 )
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ASSETS = os.path.join(ROOT, "docs", "assets")
+LOOKS = os.path.join(ROOT, "docs", "examples", "looks")
 
 # The Ultraviolet theme, the overlay's default (resources/lib/overlay.py).
 ACCENT = (167, 139, 250)
@@ -85,6 +94,13 @@ SET_LENGTH = 10775
 PLAYHEAD = 10440
 TRACK = (70, 66, 86)
 LIT = {13: "FLIGHT 643", 16: "OBSESSION", 21: "SOLARA", 36: "KERNKRAFT 400", 44: "FEEL IT IN MY BONES"}
+
+
+# The three scenes of the banner and the preview, with their real chapters.
+SCENES = {"MOVIES": "movie.jpg", "CONCERTS": "concert.jpg", "DJ SETS": "set.jpg"}
+MOVIE = ("3 / 36", "A Shape in the Fog")
+CONCERT = {"number": "6", "total": "21", "raw": "Rocking performance"}
+SET = {"track": "Atmosphere", "artist": "Kaskade"}
 
 
 class Fonts:
@@ -292,19 +308,105 @@ def fanart(frames: dict[int, str], playing: str, fonts: Fonts) -> None:
     canvas.save(os.path.join(ROOT, "fanart.jpg"), "JPEG", quality=88, optimize=True)
 
 
-def social_preview(frames: dict[int, str], playing: str, fonts: Fonts) -> None:
-    wall = _wall(frames, playing, fonts, 8, 5, 220, (4, 1), 3, dim=0.32)
-    canvas = _scene((1280, 640), wall, [(0.38, 0.08), (1.06, -0.08), (1.06, 1.08), (0.38, 0.92)], (0.36, 0.26))
+def _draw_look(fonts: Fonts, folder: str, layout: str, texts: dict[str, str], scale: float) -> Image.Image:
+    """An example look as Kodi draws it, from its own look.json and images,
+    with room around the box for items that stick out."""
+    with open(os.path.join(folder, "look.json"), encoding="utf-8") as handle:
+        look = json.load(handle)
+    plan, room = look["layouts"][layout], 40
+    image = Image.new("RGBA", (round((plan["width"] + 2 * room) * scale), round((plan["height"] + 2 * room) * scale)))
+    for item in plan["items"]:
+        x, y, w, h = (round(v * scale) for v in (item["x"] + room, item["y"] + room, item["w"], item["h"]))
+        layer = Image.new("RGBA", image.size)
+        if item["type"] == "image":
+            art = Image.open(os.path.join(folder, item["file"])).convert("RGBA")
+            layer.paste(art.resize((w, h), Image.Resampling.LANCZOS), (x, y))
+        else:
+            text = item["text"].format(**texts)
+            text = text.upper() if item.get("upper") else text
+            font = fonts.text(round(item["size"] * scale))
+            lines = [""]
+            for word in text.split():
+                longer = f"{lines[-1]} {word}".strip()
+                if item.get("wrap") and font.getlength(longer) > w:
+                    lines.append(word)
+                else:
+                    lines[-1] = longer
+            colour = look["colors"][item["color"]]
+            ImageDraw.Draw(layer).multiline_text((x, y), "\n".join(lines), font=font, spacing=2 * scale,
+                                                 fill="#" + colour[2:] + colour[:2],
+                                                 stroke_width=0.7 * scale if item.get("bold") else 0)
+        image = Image.alpha_composite(image, layer)
+    return image
+
+
+def _movie_card(fonts: Fonts, scale: float) -> Image.Image:
+    """Our own look for a movie, with the chapter number on, on a narrower panel."""
+    (number, name), room = MOVIE, 40
+    width = 185 + round(fonts.text(33).getlength(name))
+    size = (round((width + 2 * room) * scale), round((80 + 2 * room) * scale))
+    image = Image.new("RGBA", size)
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((room * scale, room * scale, (room + width) * scale, (room + 80) * scale),
+                           radius=12 * scale, fill=(*PANEL, 235), outline=ACCENT, width=max(2, round(3 * scale)))
+    middle = (room + 40) * scale
+    draw.text(((room + 30) * scale, middle), number, font=fonts.text(round(23 * scale)), fill=GREY, anchor="lm")
+    draw.text(((room + 145) * scale, middle), name, font=fonts.text(round(33 * scale)), fill=WHITE, anchor="lm")
+    return image
+
+
+def _place(canvas: Image.Image, card: Image.Image, at: tuple[int, int], blur: float) -> None:
+    """A look in front of the scenes, lifted off them by a soft shadow."""
+    shadow = Image.new("L", canvas.size)
+    shadow.paste(card.getchannel("A"), (at[0], at[1] + round(blur / 2)))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(blur)).point([round(v * 0.85) for v in range(256)])
+    canvas.paste(BACKDROP, (0, 0), shadow)
+    canvas.paste(card, at, card)
+
+
+def _scenes(size: tuple[int, int], stills: dict[str, str], fonts: Fonts, edges: Sequence[int], slant: int,
+            centres: Sequence[float], tag: int) -> Image.Image:
+    """A movie, a concert and a DJ set side by side, with slanted edges in the
+    accent. `edges` holds the left edge of each scene at the bottom."""
+    w, h = size
+    canvas = Image.new("RGB", size, BACKDROP)
+    ends = [*edges[1:], w + slant]
+    for (kind, path), left, right, centre in zip(stills.items(), edges, ends, centres):
+        still = ImageOps.autocontrast(Image.open(path).convert("RGB"), cutoff=(0, 0.2), preserve_tone=True)
+        width = right - left + slant
+        still = ImageOps.fit(still, (width, h), Image.Resampling.LANCZOS, centering=(centre, 0.5))
+        shade = Image.linear_gradient("L").resize((width, h)).point([max(0, v - 130) * 2 * 85 // 100 for v in range(256)])
+        still.paste(BACKDROP, (0, 0), shade)
+        mask = Image.new("L", (size[0] * 2, h * 2))
+        ImageDraw.Draw(mask).polygon([((left + slant) * 2, 0), ((right + slant) * 2, 0), (right * 2, h * 2), (left * 2, h * 2)],
+                                     fill=255)
+        layer = Image.new("RGB", size, BACKDROP)
+        layer.paste(still, (left, 0))
+        canvas.paste(layer, (0, 0), mask.resize(size, Image.Resampling.LANCZOS))
+        ImageDraw.Draw(canvas).text((left + round(tag * 1.1), h - round(tag * 0.8)), kind, font=fonts.small(tag), fill=WHITE, anchor="ls")
+    lines = Image.new("RGBA", (w * 2, h * 2))
+    for left in edges:
+        ImageDraw.Draw(lines).line([((left + slant) * 2, 0), (left * 2, h * 2)], fill=ACCENT, width=round(h / 50))
+    lines = lines.resize(size, Image.Resampling.LANCZOS)
+    canvas.paste(lines, (0, 0), lines)
+    return canvas
+
+
+def social_preview(stills: dict[str, str], fonts: Fonts) -> None:
+    canvas = _scenes((1280, 640), stills, fonts, (480, 745, 1010), 90, (0.62, 0.535, 0.56), 34)
     _brand(canvas, fonts, 60, 175, 150, True, 31)
-    _card(canvas, fonts, 690, 118, 500)
+    _place(canvas, _movie_card(fonts, 0.8), (505, 40), 14)
+    _place(canvas, _draw_look(fonts, os.path.join(LOOKS, "record-card"), "single", CONCERT, 0.52), (862, 135), 14)
+    _place(canvas, _draw_look(fonts, os.path.join(LOOKS, "festival"), "medium", SET, 0.5), (880, 425), 14)
     canvas.save(os.path.join(ASSETS, "social-preview.png"), optimize=True)
 
 
-def banner(frames: dict[int, str], playing: str, fonts: Fonts) -> None:
-    wall = _wall(frames, playing, fonts, 5, 3, 200, (3, 0), 2, dim=0.36)
-    canvas = _scene((1600, 400), wall, [(0.47, 0.10), (0.985, 0.02), (0.985, 0.98), (0.47, 0.90)], (0.45, 0.12))
-    _brand(canvas, fonts, 70, 118, 132, False, 36)
-    _card(canvas, fonts, 1040, 40, 400)
+def banner(stills: dict[str, str], fonts: Fonts) -> None:
+    canvas = _scenes((1600, 400), stills, fonts, (730, 1030, 1310), 60, (0.64, 0.64, 0.5), 28)
+    _brand(canvas, fonts, 60, 125, 122, False, 34)
+    _place(canvas, _movie_card(fonts, 0.62), (735, 25), 10)
+    _place(canvas, _draw_look(fonts, os.path.join(LOOKS, "record-card"), "single", CONCERT, 0.42), (1130, 15), 10)
+    _place(canvas, _draw_look(fonts, os.path.join(LOOKS, "festival"), "medium", SET, 0.38), (1275, 230), 10)
     canvas.save(os.path.join(ASSETS, "banner.png"), optimize=True)
 
 
@@ -320,9 +422,12 @@ def main() -> None:
     if not os.path.isfile(playing):
         raise SystemExit(f"need {playing}: the frame of the chapter playing, without the overlay")
     fonts = Fonts(args.fonts)
+    stills = {kind: os.path.join(args.frames, name) for kind, name in SCENES.items()}
+    if missing := [path for path in stills.values() if not os.path.isfile(path)]:
+        raise SystemExit(f"need {', '.join(missing)}")
     fanart(frames, playing, fonts)
-    banner(frames, playing, fonts)
-    social_preview(frames, playing, fonts)
+    banner(stills, fonts)
+    social_preview(stills, fonts)
 
 
 if __name__ == "__main__":

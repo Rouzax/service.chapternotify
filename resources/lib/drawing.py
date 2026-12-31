@@ -15,7 +15,7 @@ import xbmc
 import xbmcgui
 
 from resources.lib import log
-from resources.lib.look import Item, Layout
+from resources.lib.look import Item, Layout, Margins
 
 VIDEO_WINDOW = 12005
 HOME_WINDOW = 10000
@@ -24,9 +24,8 @@ DRAWN_PROPERTY = "ChapterNotify.Drawn"
 # How long after hide() the animation has ended and remove() can follow.
 HIDE_SECONDS = 0.5
 
-# The space that sizes in a look are in, and the room around the box in it.
+# The space that sizes in a look are in.
 _WIDTH, _HEIGHT = 1920, 1080
-_SIDE, _TOP, _BOTTOM = 60, 60, 120
 
 # Kodi adds the controls and answers in one go with whatever it does next. If
 # that is a reload of the skin, it has not deleted them yet at that moment.
@@ -37,14 +36,16 @@ _SHADOW = "AA000000"
 _SLIDE = 80
 _ALIGNMENTS = {"left": 0, "right": 1, "center": 2}
 _CENTER_Y = 4
+# The numbers of Kodi.
+_ASPECTS = {"stretch": 0, "crop": 1, "keep": 2}
 _PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
 
-def box_origin(position: str, width: int, height: int) -> Tuple[int, int]:
+def box_origin(position: str, width: int, height: int, margins: Margins = Margins()) -> Tuple[int, int]:
     """The top left corner of the box."""
     vertical, _, side = position.partition("_")
-    x = {"left": _SIDE, "right": _WIDTH - _SIDE - width}.get(side, (_WIDTH - width) // 2)
-    return x, _TOP if vertical == "top" else _HEIGHT - _BOTTOM - height
+    x = {"left": margins.left, "right": _WIDTH - margins.right - width}.get(side, (_WIDTH - width) // 2)
+    return x, margins.top if vertical == "top" else _HEIGHT - margins.bottom - height
 
 
 def clear_drawn() -> None:
@@ -64,18 +65,20 @@ class Drawing:
     """One notification on screen. Shown, hidden and removed once."""
 
     def __init__(self, layout: Layout, position: str, texts: Dict[str, str], colors: Dict[str, str],
-                 fonts: Dict[Tuple[int, bool], str], show_background: bool, animation: str,
-                 window: Optional[Any] = None) -> None:
-        """`animation` is "fade", or the edge of the screen to slide from and back to.
+                 fonts: Dict[Tuple[int, bool], str], facts: Dict[str, bool], animation: str,
+                 window: Optional[Any] = None, margins: Margins = Margins()) -> None:
+        """`facts` says for each condition of an item whether it holds.
+
+        `animation` is "fade", or the edge of the screen to slide from and back to.
 
         `window` is another window than that of the video, such as a dialog.
         """
         self._layout = layout
-        self._origin = box_origin(position, layout.width, layout.height)
+        self._origin = box_origin(position, layout.width, layout.height, margins)
         self._texts = texts
         self._colors = colors
         self._fonts = fonts
-        self._show_background = show_background
+        self._facts = facts
         self._animation = animation
         self._in_video = window is None
         self._window = window if window is not None else xbmcgui.Window(VIDEO_WINDOW)
@@ -94,7 +97,7 @@ class Drawing:
         scrolling: List[Tuple[Any, str]] = []
         controls: List[Any] = []
         for item in self._layout.items:
-            if item.with_background and not self._show_background:
+            if not all(self._holds(condition) for condition in item.conditions):
                 continue
             if item.kind == "image":
                 controls.append(self._image(item))
@@ -129,6 +132,11 @@ class Drawing:
         except Exception:
             self.remove()
             raise
+
+    def _holds(self, condition: str) -> bool:
+        if condition.startswith("no_"):
+            return not self._facts[condition[3:]]
+        return self._facts[condition]
 
     def _add_marker(self) -> Any:
         """An invisible control that is in the window before the others are made.
@@ -211,13 +219,18 @@ class Drawing:
                 max(1, round(item.w * across)), max(1, round(item.h * down)))
 
     def _image(self, item: Item):
+        aspect = _ASPECTS[item.aspect]
         if not item.color:
-            return xbmcgui.ControlImage(*self._place(item), item.file)
-        return xbmcgui.ControlImage(*self._place(item), item.file, colorDiffuse=self._colors[item.color])
+            return xbmcgui.ControlImage(*self._place(item), item.file, aspectRatio=aspect)
+        return xbmcgui.ControlImage(*self._place(item), item.file, aspectRatio=aspect, colorDiffuse=self._colors[item.color])
 
     def _text(self, item: Item, text: str, color: str, offset: int, scrolling: List[Tuple[Any, str]]):
         place = self._place(item, offset)
         font = self._fonts[item.size, item.bold]
+        if item.wrap:
+            box = xbmcgui.ControlTextBox(*place, font=font, textColor=color)
+            box.setText(text)
+            return box
         alignment = _CENTER_Y | _ALIGNMENTS[item.align]
         if not item.scroll:
             return xbmcgui.ControlLabel(*place, text, font=font, textColor=color, alignment=alignment)
