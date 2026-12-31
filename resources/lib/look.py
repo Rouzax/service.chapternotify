@@ -22,6 +22,7 @@ _COLOR = re.compile(r"[0-9A-Fa-f]{8}\Z")
 _PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
 _TEXTS = ("track", "artist", "label", "raw")
 _ALIGNMENTS = ("left", "center", "right")
+_SLIDES_FROM = ("top_or_bottom", "side")
 # Far beyond any screen, and small enough for the numbers in Kodi.
 _LARGEST = 10000
 # Kodi crashes on a lone surrogate.
@@ -60,6 +61,8 @@ class Layout(NamedTuple):
 class Look(NamedTuple):
     colors: Dict[str, str]
     layouts: Dict[str, Layout]
+    # Empty when the look leaves it to the user.
+    slide_from: str = ""
 
 
 def load_look(folder: str, colors: Optional[Dict[str, Any]] = None, within: Optional[Sequence[str]] = None) -> Look:
@@ -94,9 +97,12 @@ def load_look(folder: str, colors: Optional[Dict[str, Any]] = None, within: Opti
     for name in ("medium", "single"):
         if name not in layouts:
             raise LookError("layout %s is missing" % name)
+    slide_from = data.get("slide_from", "")
+    if "slide_from" in data and slide_from not in _SLIDES_FROM:
+        raise LookError("slide_from is not one of %s: %r" % (", ".join(_SLIDES_FROM), slide_from))
     names = {*colors, *THEME_COLORS}
     return Look(colors, {name: _layout(layouts, name, folder, names)
-                         for name in ("full", "medium", "single") if name in layouts})
+                         for name in ("full", "medium", "single") if name in layouts}, slide_from)
 
 
 def _is_inside(folder: str, parent: str) -> bool:

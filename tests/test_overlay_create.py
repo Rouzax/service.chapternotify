@@ -5,6 +5,7 @@ import json
 import os
 from unittest.mock import MagicMock, patch
 
+import pytest
 import xbmcgui
 
 from resources.lib import overlay
@@ -93,6 +94,17 @@ def test_the_animation_comes_from_the_nearest_edge():
     assert "start=0,-80 " in _coming_in(animation="1", position="3")
 
 
+def _start(controls):
+    return controls[0].animations[0][1].split("start=")[1].split(" ")[0]
+
+
+@pytest.mark.parametrize("position, start", [
+    ("4", "-762,0"), ("1", "-762,0"), ("5", "762,0"), ("2", "762,0"), ("3", "0,-80"), ("0", "0,80")])
+def test_the_slide_from_the_side_keeps_the_top_or_bottom_for_the_centre(position, start):
+    # The frame sticks out of the box by 2.
+    assert _start(create(FULL, animation="2", position=position)) == start
+
+
 def test_fonts_are_those_of_the_active_skin():
     with patch.object(overlay, "fonts_for", side_effect=lambda wanted: {key: "f%d" % key[0] for key in wanted}):
         fonts = {c.text: c.font for c in create(FULL) if hasattr(c, "font")}
@@ -105,12 +117,12 @@ def test_it_can_be_drawn_in_another_window():
     assert xbmcgui.Window(VIDEO_WINDOW).controls == []  # type: ignore[attr-defined]
 
 
-def _other_look(tmp_path):
+def _other_look(tmp_path, **more):
     """A look with one text and a colour of the user's theme."""
     items = [{"type": "text", "x": 0, "y": 0, "w": 300, "h": 40, "text": "> {track}{raw}", "size": 30,
               "color": "ThemeAccent"}]
     layout = {"width": 300, "height": 40, "items": items}
-    data = {"interface": 1, "colors": {}, "layouts": {"medium": layout, "single": layout}}
+    data = {"interface": 1, "colors": {}, "layouts": {"medium": layout, "single": layout}, **more}
     (tmp_path / "look.json").write_text(json.dumps(data), encoding="utf-8")
     return load_look(str(tmp_path))
 
@@ -143,6 +155,19 @@ def test_the_slide_follows_the_position_of_the_request():
     assert "start=0,-80 " in controls[0].animations[0][1]
 
 
+@pytest.mark.parametrize("slide_from, setting, start", [
+    ("side", "1", "-360,0"), ("top_or_bottom", "2", "0,-80"), (None, "1", "0,-80"), (None, "2", "-360,0")])
+def test_a_look_chooses_the_slide_and_otherwise_the_user_does(tmp_path, slide_from, setting, start):
+    more = {} if slide_from is None else {"slide_from": slide_from}
+    request = Request("script.example", look=_other_look(tmp_path, **more))
+    assert _start(create(FULL, request=request, animation=setting, position="4")) == start
+
+
+def test_a_look_does_not_replace_a_fade(tmp_path):
+    request = Request("script.example", look=_other_look(tmp_path, slide_from="side"))
+    assert "effect=fade" in create(FULL, request=request, animation="0")[0].animations[0][1]
+
+
 def _skin_draws(skin="skin.estuary"):
     xbmcgui.Window(10000).setProperty("ChapterNotify.DrawnBySkin", skin)
 
@@ -159,6 +184,15 @@ def test_a_skin_that_draws_gets_the_names_and_nothing_is_drawn():
     assert [_published(name) for name in names] == [
         "1", "bottom_left", "full", "Ocean", "FISHER", "CATCH & RELEASE", "FISHER - Ocean", "slide", "1",
         "FF60A5FA", "FF93C5FD", "FF0D1117"]
+
+
+@pytest.mark.parametrize("animation, position, published", [
+    ("0", "4", ("fade", "")), ("1", "4", ("slide", "top")), ("1", "0", ("slide", "bottom")),
+    ("2", "4", ("slide", "left")), ("2", "2", ("slide", "right")), ("2", "3", ("slide", "top"))])
+def test_a_skin_that_draws_is_told_which_edge(animation, position, published):
+    _skin_draws()
+    create(FULL, animation=animation, position=position)
+    assert (_published("Animation"), _published("SlideFrom")) == published
 
 
 def test_a_skin_that_draws_follows_the_values_of_a_request():

@@ -52,6 +52,7 @@ All of these are properties of the Home window, with `ChapterNotify.` in front.
 | `Layout` | `full`: track, artist and label. `medium`: track and artist. `single`: only `Raw`, because the name has no artist. |
 | `Position` | `bottom_left`, `bottom_center`, `bottom_right`, `top_left`, `top_center` or `top_right` |
 | `Animation` | `slide` or `fade` |
+| `SlideFrom` | The edge of the screen to slide from: `top`, `bottom`, `left` or `right`. Empty with `fade`, and in Chapter Notify 0.9.2 and older. |
 | `ShowBackground` | `1` when the user wants a background, otherwise empty |
 | `Accent`, `AccentGlow` | The colours of the user's theme, such as `FFA78BFA` |
 | `Background` | The dark panel with the opacity the user chose |

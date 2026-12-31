@@ -84,7 +84,8 @@ Leave out a field to follow the user's own settings.
 | `start` | seconds | Where in the video your add-on starts playing. See below. |
 | `id` | text | For yourself, to recognise your own request. Chapter Notify does not use it. |
 
-The animation always follows the user's setting.
+Whether the notification slides or fades always follows the user's setting. Your look
+can choose [where a slide comes from](looks.md#slide).
 
 ### Starting in the middle
 

@@ -52,6 +52,19 @@ scales them to the real screen.
 `width` and `height` are the size of the box. Chapter Notify puts that box in the
 position the user or the request chose, so one look works in all six.
 
+## Slide
+
+Optional: `"slide_from"`, next to `"interface"`, chooses where a slide comes from.
+
+| Value | Left and right positions | Center positions |
+|---|---|---|
+| `"top_or_bottom"` | from the top or bottom of the screen | from the top or bottom |
+| `"side"` | from the left or right edge | from the top or bottom |
+
+The notification leaves the way it came. Without this field it follows the user's
+setting. If the user chose Fade, it always fades. Chapter Notify 0.9.2 and older
+ignore the field and slide from the top or bottom.
+
 ## Items
 
 A layout has a list of `items`. They are drawn in that order, so the last one is on

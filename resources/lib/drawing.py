@@ -6,6 +6,7 @@ Every window that an add-on opens is modal: Kodi sends it the keys of the
 remote, and the video gets none. Controls added to the window that is already
 there cannot have the focus, so every key keeps its own work.
 """
+import math
 import os
 import re
 from typing import Any, Dict, List, Optional, Tuple
@@ -65,7 +66,10 @@ class Drawing:
     def __init__(self, layout: Layout, position: str, texts: Dict[str, str], colors: Dict[str, str],
                  fonts: Dict[Tuple[int, bool], str], show_background: bool, animation: str,
                  window: Optional[Any] = None) -> None:
-        """`window` is another window than that of the video, such as a dialog."""
+        """`animation` is "fade", or the edge of the screen to slide from and back to.
+
+        `window` is another window than that of the video, such as a dialog.
+        """
         self._layout = layout
         self._origin = box_origin(position, layout.width, layout.height)
         self._texts = texts
@@ -229,14 +233,24 @@ class Drawing:
         # Kodi crashes on a lone surrogate.
         return text.encode("utf-8", "replace").decode("utf-8")
 
+    def _way_out(self) -> Tuple[int, int]:
+        """How far to slide. Sideways all of it leaves the screen: a wide box would appear halfway otherwise."""
+        across, down = self._scale
+        left, items = self._origin[0], self._layout.items
+        if self._animation == "left":
+            return -math.ceil((left + max((item.x + item.w for item in items), default=0)) * across), 0
+        if self._animation == "right":
+            return math.ceil((_WIDTH - left - min((item.x for item in items), default=0)) * across), 0
+        return 0, round((-_SLIDE if self._animation == "top" else _SLIDE) * down)
+
     def _make_animations(self, condition: str) -> List[Tuple[str, str]]:
         if self._animation == "fade":
             coming = "effect=fade start=0 end=100 time=500"
             going = "effect=fade start=100 end=0 time=500"
         else:
-            away = round((-_SLIDE if self._animation == "slide_down" else _SLIDE) * self._scale[1])
-            coming = "effect=slide start=0,%d end=0,0 time=400 tween=sine easing=out" % away
-            going = "effect=slide start=0,0 end=0,%d time=400 tween=sine easing=in" % away
+            away = "%d,%d" % self._way_out()
+            coming = "effect=slide start=%s end=0,0 time=400 tween=sine easing=out" % away
+            going = "effect=slide start=0,0 end=%s time=400 tween=sine easing=in" % away
         # Not "Visible": Kodi plays that only for a control that it has
         # processed while hidden, which one that was just added has not been.
         return [("conditional", "%s reversible=false condition=%s" % (coming, condition)), ("Hidden", going)]

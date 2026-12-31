@@ -67,6 +67,12 @@ def _get_position_key(setting_value):
     return positions.get(setting_value, "bottom_center")
 
 
+def _edge(position, from_side):
+    """The edge of the screen that a slide comes from. The centre is at no side."""
+    vertical, _, side = position.partition("_")
+    return side if from_side and side != "center" else vertical
+
+
 def create_chapter_overlay(parsed_name, window=None, request: Optional[Request] = None) -> Notification:
     """Show the notification for a chapter and return what shows it.
 
@@ -89,7 +95,12 @@ def create_chapter_overlay(parsed_name, window=None, request: Optional[Request] 
     theme = THEME_COLORS.get(int(addon.getSetting("theme") or "0"), THEME_COLORS[0])
     background = "{:02X}".format(int(opacity * 255 / 100)) + _BACKGROUND
     show_background = addon.getSetting("show_background") == "true"
-    slides = int(addon.getSetting("animation") or "0") != 0
+    style = int(addon.getSetting("animation") or "0")
+    from_side = style == 2
+    if look is not None and look.slide_from:
+        from_side = look.slide_from == "side"
+    # A look does not replace a fade: some people choose it to have no movement.
+    animation = _edge(position, from_side) if style else "fade"
     wanted = _decide_layout(parsed_name, show_label)
 
     if look is None and window is None and skin_draws():
@@ -100,7 +111,8 @@ def create_chapter_overlay(parsed_name, window=None, request: Optional[Request] 
             "Artist": parsed_name["artist"],
             "Label": parsed_name["label"] if wanted == "full" else "",
             "Raw": parsed_name["raw"],
-            "Animation": "slide" if slides else "fade",
+            "Animation": "slide" if style else "fade",
+            "SlideFrom": animation if style else "",
             "ShowBackground": "1" if show_background else "",
             "Accent": theme["accent"],
             "AccentGlow": theme["accentglow"],
@@ -116,9 +128,6 @@ def create_chapter_overlay(parsed_name, window=None, request: Optional[Request] 
             "ThemeGlow": theme["accentglow"],
             "ThemeBackground": background,
         }
-        animation = "fade"
-        if slides:
-            animation = "slide_down" if position.startswith("top_") else "slide_up"
         fonts = fonts_for({(item.size, item.bold) for item in layout.items if item.kind == "text"})
         drawing = Drawing(layout, position, parsed_name, colors, fonts, show_background, animation, window)
     drawing.show()

@@ -131,9 +131,9 @@ def test_a_drawing_is_visible_only_under_its_own_id():
 
 @pytest.mark.parametrize("animation, coming, going", [
     ("fade", "effect=fade start=0 end=100 time=500", "effect=fade start=100 end=0 time=500"),
-    ("slide_up", "effect=slide start=0,80 end=0,0 time=400 tween=sine easing=out",
+    ("bottom", "effect=slide start=0,80 end=0,0 time=400 tween=sine easing=out",
      "effect=slide start=0,0 end=0,80 time=400 tween=sine easing=in"),
-    ("slide_down", "effect=slide start=0,-80 end=0,0 time=400 tween=sine easing=out",
+    ("top", "effect=slide start=0,-80 end=0,0 time=400 tween=sine easing=out",
      "effect=slide start=0,0 end=0,-80 time=400 tween=sine easing=in")])
 def test_animations(animation, coming, going):
     draw(BOX, animation=animation)
@@ -144,9 +144,24 @@ def test_animations(animation, coming, going):
     assert leaving == ("Hidden", going)
 
 
+@pytest.mark.parametrize("animation, position, away", [("left", "top_left", -760), ("right", "bottom_right", 760)])
+def test_a_slide_from_the_side_starts_and_ends_off_screen(animation, position, away):
+    # The box is 700 wide and stands 60 from the edge.
+    draw(BOX, animation=animation, position=position)
+    (_, coming), (_, going) = controls()[0].animations
+    assert "effect=slide start=%d,0 end=0,0 " % away in coming
+    assert "effect=slide start=0,0 end=%d,0 " % away in going
+
+
+@pytest.mark.parametrize("animation, position, away", [("left", "top_left", -790), ("right", "top_right", 780)])
+def test_what_sticks_out_of_the_box_is_off_screen_too_and_all_parts_move_alike(animation, position, away):
+    draw(BOX, LINE._replace(x=-20, w=750), animation=animation, position=position)
+    assert ["start=%d,0 " % away in control.animations[0][1] for control in controls()] == [True, True]
+
+
 def test_animations_scale_with_the_window():
     xbmcgui.Window(VIDEO_WINDOW).size = (1280, 720)
-    draw(BOX, animation="slide_up")
+    draw(BOX, animation="bottom")
     assert "start=0,53 " in controls()[0].animations[0][1]
 
 

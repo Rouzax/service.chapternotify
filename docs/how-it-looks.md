@@ -42,8 +42,13 @@ one. With it off, the notification has two lines and is a little smaller.
 
 ## Animation
 
-**Slide** (default) moves the notification in from the nearest edge of the
-screen. **Fade** makes it appear and disappear in place.
+- **Slide** (default) moves the notification in from the top or bottom of the
+  screen, whichever is nearest.
+- **Slide from the side** moves it in from the left or right edge. In a center
+  position it comes from the top or bottom.
+- **Fade** makes it appear and disappear in place.
+
+With both slides it leaves the way it came.
 
 ## Looks from other add-ons
 
