@@ -174,6 +174,7 @@ class _FakeControlImage(_FakeControl):
     def __init__(self, x, y, width, height, filename, aspectRatio=0, colorDiffuse=None):
         super().__init__(x, y, width, height)
         self.filename = filename
+        self.aspect = aspectRatio
         self.color = colorDiffuse
 
 
@@ -199,6 +200,18 @@ class _FakeControlFadeLabel(_FakeControl):
         self.text = label
 
 
+class _FakeControlTextBox(_FakeControl):
+    def __init__(self, x, y, width, height, font=None, textColor=None):
+        super().__init__(x, y, width, height)
+        self.text = ""
+        self.font = font
+        self.color = textColor
+
+    def setText(self, text):
+        self.calls.append("setText")
+        self.text = text
+
+
 # xbmc
 xbmc = _make_module("xbmc")
 xbmc.log = MagicMock()
@@ -210,6 +223,7 @@ xbmc.LOGFATAL = 4
 xbmc.executebuiltin = MagicMock()
 xbmc.getInfoLabel = MagicMock(return_value="")
 xbmc.getCondVisibility = MagicMock(return_value=True)
+xbmc.getLocalizedString = MagicMock(return_value="")
 xbmc.Player = _FakePlayer
 xbmc.Monitor = MagicMock
 xbmc.sleep = MagicMock()
@@ -224,6 +238,7 @@ xbmcgui.WindowDialog = _FakeWindowDialog
 xbmcgui.ControlImage = _FakeControlImage
 xbmcgui.ControlLabel = _FakeControlLabel
 xbmcgui.ControlFadeLabel = _FakeControlFadeLabel
+xbmcgui.ControlTextBox = _FakeControlTextBox
 xbmcgui.Dialog = MagicMock
 xbmcgui.NOTIFICATION_INFO = "info"
 xbmcgui.NOTIFICATION_WARNING = "warning"

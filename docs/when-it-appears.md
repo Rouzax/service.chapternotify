@@ -5,9 +5,11 @@ You find the choice in the add-on's settings, under **General > Trigger > Mode**
 
 | Mode | A notification appears | In which videos |
 |---|---|---|
-| **Auto** (default) | when a video starts and at every new chapter | videos in your folders |
+| **Auto** (default) | when a video starts and at every new chapter | videos in your folders, or all videos |
 | **Manual** | when you press your button | any video with chapters |
-| **Both** | in both cases | by itself in your folders, with the button in any video with chapters |
+| **Both** | in both cases | by itself in your folders or all videos, with the button in any video with chapters |
+
+For all videos instead of only your folders, switch on **General > All videos**.
 
 !!! note "Videos you start from another add-on"
     An add-on such as CrateDigger can ask for notifications in the videos it

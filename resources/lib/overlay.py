@@ -102,15 +102,22 @@ def create_chapter_overlay(parsed_name, window=None, request: Optional[Request] 
     # A look does not replace a fade: some people choose it to have no movement.
     animation = _edge(position, from_side) if style else "fade"
     wanted = _decide_layout(parsed_name, show_label)
+    show_number = addon.getSetting("show_number") == "true"
+    # Without the label unless the user wants to see it.
+    texts = {"name": "", "number": "", "total": "", **parsed_name, "label": parsed_name["label"] if wanted == "full" else ""}
 
     if look is None and window is None and skin_draws():
         drawing: Notification = SkinDrawing({
             "Position": position,
             "Layout": wanted,
-            "Track": parsed_name["track"],
-            "Artist": parsed_name["artist"],
-            "Label": parsed_name["label"] if wanted == "full" else "",
-            "Raw": parsed_name["raw"],
+            "Track": texts["track"],
+            "Artist": texts["artist"],
+            "Label": texts["label"],
+            "Raw": texts["raw"],
+            "Number": texts["number"],
+            "Total": texts["total"],
+            "Name": texts["name"],
+            "ShowNumber": "1" if show_number else "",
             "Animation": "slide" if style else "fade",
             "SlideFrom": animation if style else "",
             "ShowBackground": "1" if show_background else "",
@@ -129,6 +136,7 @@ def create_chapter_overlay(parsed_name, window=None, request: Optional[Request] 
             "ThemeBackground": background,
         }
         fonts = fonts_for({(item.size, item.bold) for item in layout.items if item.kind == "text"})
-        drawing = Drawing(layout, position, parsed_name, colors, fonts, show_background, animation, window)
+        facts = {"background": show_background, "number": show_number, "name": bool(texts["artist"] or texts["name"])}
+        drawing = Drawing(layout, position, texts, colors, fonts, facts, animation, window, look.margins)
     drawing.show()
     return drawing

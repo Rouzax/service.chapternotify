@@ -19,10 +19,23 @@ such as MKV and MP4, and Blu-rays and DVDs.
 |---|---|
 | has a name, such as "The Heist" | that name |
 | has a name written as `Artist - Track [Label]` | track, artist and label, each on its own line |
-| has no name | its number, such as "Chapter 5" |
+| has no name, or only its number or a time | its number, such as "Chapter 5" |
 
 Kodi gets no chapter names from a Blu-ray or DVD, so there you always see the
 number. A movie you converted to MKV can have names.
+
+## Movies and series
+
+With **Show chapter number** on, in the settings under **Display**, you also see which
+chapter it is and how many there are:
+
+![A panel with 6 / 32 and the chapter name The Neighbor](screenshots/with-number.png)
+*28 Days Later (2002)*
+
+Chapter Notify normally reads names as music. A name with a dash, such as
+"1996 - Foundation year", is then split into an artist and a track. For a folder with
+movies or series, set **Chapter names in path** to **As written**, and every name stays
+as it is. [All settings](settings.md#general)
 
 ## How to write a chapter name
 
@@ -39,8 +52,7 @@ Artist - Track [Label]
 | `Intro` | One line: Intro |
 
 The dash needs a space on both sides. With more than one such dash, the first
-one separates the artist from the track. A movie chapter with such a dash is split
-in the same way.
+one separates the artist from the track.
 
 ## Let CrateDigger do it
 

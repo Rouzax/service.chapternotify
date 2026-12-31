@@ -20,8 +20,12 @@ THEME_COLORS = ("ThemeAccent", "ThemeGlow", "ThemeBackground")
 
 _COLOR = re.compile(r"[0-9A-Fa-f]{8}\Z")
 _PLACEHOLDER = re.compile(r"\{([^{}]*)\}")
-_TEXTS = ("track", "artist", "label", "raw")
+_TEXTS = ("track", "artist", "label", "raw", "number", "total")
 _ALIGNMENTS = ("left", "center", "right")
+_ASPECTS = ("stretch", "keep", "crop")
+# What an item can depend on: two settings of the user, and whether the chapter has
+# a name of its own. With "no_" in front it is the opposite.
+_CONDITIONS = tuple(no + name for name in ("background", "number", "name") for no in ("", "no_"))
 _SLIDES_FROM = ("top_or_bottom", "side")
 # Far beyond any screen, and small enough for the numbers in Kodi.
 _LARGEST = 10000
@@ -49,7 +53,10 @@ class Item(NamedTuple):
     upper: bool = False
     scroll: bool = False
     shadow: bool = False
-    with_background: bool = False
+    wrap: bool = False
+    aspect: str = "stretch"
+    # All of them have to hold.
+    conditions: Tuple[str, ...] = ()
 
 
 class Layout(NamedTuple):
@@ -58,11 +65,20 @@ class Layout(NamedTuple):
     items: Tuple[Item, ...]
 
 
+class Margins(NamedTuple):
+    """The room between the box and the edges of the screen."""
+    left: int = 60
+    right: int = 60
+    top: int = 60
+    bottom: int = 120
+
+
 class Look(NamedTuple):
     colors: Dict[str, str]
     layouts: Dict[str, Layout]
     # Empty when the look leaves it to the user.
     slide_from: str = ""
+    margins: Margins = Margins()
 
 
 def load_look(folder: str, colors: Optional[Dict[str, Any]] = None, within: Optional[Sequence[str]] = None) -> Look:
@@ -102,7 +118,7 @@ def load_look(folder: str, colors: Optional[Dict[str, Any]] = None, within: Opti
         raise LookError("slide_from is not one of %s: %r" % (", ".join(_SLIDES_FROM), slide_from))
     names = {*colors, *THEME_COLORS}
     return Look(colors, {name: _layout(layouts, name, folder, names)
-                         for name in ("full", "medium", "single") if name in layouts}, slide_from)
+                         for name in ("full", "medium", "single") if name in layouts}, slide_from, _margins(data))
 
 
 def _is_inside(folder: str, parent: str) -> bool:
@@ -119,6 +135,16 @@ def pick_layout(look: Look, wanted: str) -> str:
     return wanted if wanted in look.layouts else "medium"
 
 
+def _margins(data) -> Margins:
+    if "margins" not in data:
+        return Margins()
+    given = _of_type(data, "margins", dict)
+    margins = Margins()._replace(**{side: _whole(given, side) for side in Margins._fields if side in given})
+    if min(margins) < 0:
+        raise LookError("margins has a number below 0")
+    return margins
+
+
 def _layout(layouts, name, folder, colors) -> Layout:
     data = _of_type(layouts, name, dict)
     items = _of_type(data, "items", list)
@@ -132,16 +158,20 @@ def _item(data, folder, colors) -> Item:
     kind = data.get("type")
     if kind not in ("image", "text"):
         raise LookError("type is not image or text: %r" % (kind,))
-    condition = data.get("if")
-    if condition not in (None, "background"):
-        raise LookError("if is not background: %r" % (condition,))
+    given = data.get("if")
+    conditions = [] if given is None else given if isinstance(given, list) else [given]
+    if any(condition not in _CONDITIONS for condition in conditions):
+        raise LookError("if is not one or more of %s: %r" % (", ".join(_CONDITIONS), given))
     color = data.get("color", "")
     if (not isinstance(color, str) or color not in colors) and (kind == "text" or "color" in data):
         raise LookError("color is not known: %r" % (color,))
     base = Item(kind, _whole(data, "x"), _whole(data, "y"), _length(data, "w"), _length(data, "h"),
-                color, with_background=condition is not None)
+                color, conditions=tuple(conditions))
     if kind == "image":
-        return base._replace(file=_image(data, folder))
+        aspect = data.get("aspect", "stretch")
+        if aspect not in _ASPECTS:
+            raise LookError("aspect is not one of %s: %r" % (", ".join(_ASPECTS), aspect))
+        return base._replace(file=_image(data, folder), aspect=aspect)
 
     text = _of_type(data, "text", str)
     if _SURROGATE.search(text):
@@ -152,9 +182,13 @@ def _item(data, folder, colors) -> Item:
     align = data.get("align", "left")
     if align not in _ALIGNMENTS:
         raise LookError("align is not one of %s: %r" % (", ".join(_ALIGNMENTS), align))
+    wrap, scroll = _flag(data, "wrap"), _flag(data, "scroll")
+    if wrap and (scroll or align != "left"):
+        # The text box that Kodi gives an add-on has no alignment.
+        raise LookError("wrap does not go together with scroll, or with another align than left")
     return base._replace(text=text, size=_length(data, "size"), align=align,
                          bold=_flag(data, "bold"), upper=_flag(data, "upper"),
-                         scroll=_flag(data, "scroll"), shadow=_flag(data, "shadow"))
+                         scroll=scroll, shadow=_flag(data, "shadow"), wrap=wrap)
 
 
 def _image(data, folder) -> str:

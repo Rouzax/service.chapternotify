@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-from resources.lib.look import LookError, load_look, pick_layout
+from resources.lib.look import LookError, Margins, load_look, pick_layout
 
 OWN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources", "look")
 
@@ -49,7 +49,7 @@ def test_a_valid_look_loads(write, tmp_path):
     assert look.colors == VALID["colors"]
     assert (look.layouts["medium"].width, look.layouts["medium"].height) == (700, 120)
     assert (image.kind, image.x, image.y, image.w, image.h) == ("image", 0, 0, 700, 120)
-    assert (image.file, image.color, image.with_background) == (str(tmp_path / "box.png"), "Bg", False)
+    assert (image.file, image.color, image.conditions) == (str(tmp_path / "box.png"), "Bg", ())
     assert (text.kind, text.text, text.size, text.color) == ("text", "{track}", 36, "Text")
     assert (text.bold, text.align, text.upper, text.scroll, text.shadow) == (False, "left", False, False, False)
 
@@ -61,7 +61,66 @@ def test_options_are_read(write):
         del _image(data)["color"]
     image, text = load_look(write(change)).layouts["medium"].items
     assert (text.bold, text.align, text.upper, text.scroll, text.shadow) == (True, "center", True, True, True)
-    assert image.with_background and image.color == ""
+    assert image.conditions == ("background",) and image.color == ""
+
+
+def test_the_newer_options_are_off_when_they_are_left_out(write):
+    look = load_look(write())
+    image, text = look.layouts["medium"].items
+    assert (look.margins, image.aspect, text.wrap) == (Margins(60, 60, 60, 120), "stretch", False)
+
+
+@pytest.mark.parametrize("given, conditions", [
+    ("number", ("number",)), ("no_background", ("no_background",)), (["number", "no_name"], ("number", "no_name"))])
+def test_an_item_can_depend_on_the_users_choices_and_the_name(write, given, conditions):
+    assert load_look(write(lambda data: _image(data).update({"if": given}))).layouts["medium"].items[0].conditions == conditions
+
+
+@pytest.mark.parametrize("given", ["", "no_", "label", 1, [1], ["number", "x"], {}, [[]]])
+def test_an_unknown_condition_is_refused(write, given):
+    with pytest.raises(LookError, match="if"):
+        load_look(write(lambda data: _image(data).update({"if": given})))
+
+
+@pytest.mark.parametrize("given, margins", [
+    ({}, (60, 60, 60, 120)), ({"bottom": 200}, (60, 60, 60, 200)),
+    ({"left": 0, "right": 0, "top": 0, "bottom": 0}, (0, 0, 0, 0))])
+def test_a_look_can_have_its_own_margins(write, given, margins):
+    assert load_look(write(lambda data: data.update(margins=given))).margins == margins
+
+
+@pytest.mark.parametrize("given", [None, 60, {"left": -1}, {"top": "60"}, {"bottom": 1.5}, {"right": True}, {"left": 10001}])
+def test_wrong_margins_are_refused(write, given):
+    with pytest.raises(LookError):
+        load_look(write(lambda data: data.update(margins=given)))
+
+
+@pytest.mark.parametrize("aspect", ["stretch", "keep", "crop"])
+def test_an_image_can_keep_its_proportions(write, aspect):
+    assert load_look(write(lambda data: _image(data).update(aspect=aspect))).layouts["medium"].items[0].aspect == aspect
+
+
+@pytest.mark.parametrize("aspect", ["", "fit", None, 2, []])
+def test_a_wrong_aspect_is_refused(write, aspect):
+    with pytest.raises(LookError, match="aspect"):
+        load_look(write(lambda data: _image(data).update(aspect=aspect)))
+
+
+def test_a_text_can_wrap(write):
+    assert load_look(write(lambda data: _text(data).update(wrap=True))).layouts["medium"].items[1].wrap
+
+
+@pytest.mark.parametrize("other", [{"align": "center"}, {"align": "right"}, {"scroll": True}, {"wrap": 1}])
+def test_kodi_wraps_only_at_the_left_and_without_scrolling(write, other):
+    with pytest.raises(LookError, match="wrap"):
+        load_look(write(lambda data: _text(data).update({"wrap": True, **other})))
+
+
+@pytest.mark.parametrize("name", ["medium", "single"])
+def test_the_chapter_number_can_be_used_in_every_layout(write, name):
+    def change(data):
+        data["layouts"][name]["items"][-1]["text"] = "{number} / {total}"
+    assert load_look(write(change)).layouts[name].items[-1].text == "{number} / {total}"
 
 
 def test_an_unknown_extra_field_is_ignored(write):
@@ -142,7 +201,8 @@ def test_own_look_has_todays_sizes():
     layouts = load_look(OWN).layouts
     assert {name: (layout.width, layout.height) for name, layout in layouts.items()} == {
         "full": (700, 150), "medium": (700, 120), "single": (700, 80)}
-    places = [(i.text or os.path.basename(i.file), i.x, i.w, i.size) for i in layouts["full"].items]
+    places = [(i.text or os.path.basename(i.file), i.x, i.w, i.size) for i in layouts["full"].items
+              if "number" not in i.conditions]
     assert places == [
         ("background_150.png", 0, 700, 0), ("frame_150.png", -2, 704, 0),
         ("Track:", 30, 100, 23), ("{track}", 130, 540, 30), ("line_fade.png", 30, 640, 0),
@@ -161,7 +221,8 @@ def test_every_image_of_the_own_look_is_used():
 
 def test_captions_of_the_own_look_are_quieter_than_their_values():
     for name in ("full", "medium"):
-        items = [item for item in load_look(OWN).layouts[name].items if item.kind == "text"]
+        items = [item for item in load_look(OWN).layouts[name].items
+                 if item.kind == "text" and "number" not in item.conditions]
         for caption, value in zip(items[::2], items[1::2]):
             assert caption.size <= value.size and caption.color == "Caption" != value.color
 

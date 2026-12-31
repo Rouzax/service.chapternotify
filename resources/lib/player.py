@@ -12,6 +12,7 @@ from resources.lib import keymap, log
 from resources.lib.actions import TRIGGER_PROPERTY
 from resources.lib.chapters import (
     get_current_chapter,
+    is_nameless,
     numbered_name,
     parse_chapter_name,
     read_mkv_chapter_tags,
@@ -133,7 +134,7 @@ class ChapterPlayer(xbmc.Player):
         log.debug("Playback started", event="playback.start", file=log.scheme(filepath))
 
         self._request = self._claim(filepath)
-        if self._request is None and not self._matches_configured_path(filepath):
+        if self._request is None and not self._is_monitored(filepath):
             log.debug("Path not monitored", event="playback.skip")
             return
 
@@ -236,36 +237,58 @@ class ChapterPlayer(xbmc.Player):
         chapter_num = chapter_info["chapter"]
         if chapter_num != self._current_chapter:
             self._current_chapter = chapter_num
-            name = self._resolve_chapter_name(
-                chapter_num, self._playing_file, chapter_info["name"])
-            parsed = self._parse(name, chapter_num)
+            parsed = self._parse(chapter_info, self._playing_file)
             log.info("Chapter changed",
                      event="chapter.change",
                      chapter=chapter_num,
                      total=chapter_info["count"],
-                     name=name)
+                     name=parsed["raw"])
             self._show_overlay(parsed)
 
-    @staticmethod
-    def _parse(name, chapter_num):
-        parsed = parse_chapter_name(name)
-        if not parsed["raw"]:
-            parsed["raw"] = numbered_name(chapter_num)
-        return parsed
+    def _parse(self, chapter_info, filepath):
+        """The texts for a chapter, read in the way that was chosen for this video."""
+        chapter, count, own = chapter_info["chapter"], chapter_info["count"], chapter_info["name"]
+        split = not self._names_as_written(filepath)
+        # The details that CrateDigger writes are about music.
+        name = self._resolve_chapter_name(chapter, filepath, own) if split else own
+        parsed = parse_chapter_name(name, split)
+        if not parsed["artist"] and is_nameless(parsed["raw"], chapter, count):
+            parsed["raw"] = numbered_name(chapter)
+            own = ""
+        else:
+            own = parse_chapter_name(own, split=False)["raw"]
+            if is_nameless(own, chapter, count):
+                own = parsed["raw"]
+        return {**parsed, "name": own, "number": str(chapter), "total": str(count)}
 
-    def _matches_configured_path(self, filepath):
+    def _names_as_written(self, filepath):
+        if self._request is not None and self._request.names is not None:
+            return self._request.names == "as_written"
+        folder = self._folder_of(filepath or "") or "_other"
+        return xbmcaddon.Addon().getSetting("names" + folder) == "1"
+
+    def _is_monitored(self, filepath):
+        return self._folder_of(filepath) is not None or xbmcaddon.Addon().getSetting("all_videos") == "true"
+
+    @staticmethod
+    def _folder_of(filepath) -> Optional[str]:
+        """The number of the folder in the settings that a video is in.
+
+        A folder can be inside another one: the closest one counts.
+        """
         # Kodi puts the address of a Blu-ray, encoded, inside another one:
         # bluray://<folder>/BDMV/..., with udf://<image>/ in it for an image.
         while filepath.startswith(("bluray://", "udf://")):
             filepath = unquote(filepath.partition("://")[2].partition("/")[0])
         addon = xbmcaddon.Addon()
-        for key in ("path1", "path2", "path3"):
-            path = addon.getSetting(key)
-            log.debug("Checking path setting", event="path.check", key=key, configured=log.scheme(path))
-            if path and filepath.startswith(path):
-                log.debug("Path matched", event="path.match", key=key)
-                return True
-        return False
+        found, longest = None, 0
+        for number in ("1", "2", "3"):
+            path = addon.getSetting("path" + number)
+            log.debug("Checking path setting", event="path.check", key="path" + number, configured=log.scheme(path))
+            if len(path) > longest and filepath.startswith(path):
+                log.debug("Path matched", event="path.match", key="path" + number)
+                found, longest = number, len(path)
+        return found
 
     def _resolve_chapter_name(self, chapter_num, filepath, fallback):
         """Return the best available chapter name for chapter_num.
@@ -435,12 +458,10 @@ class ChapterPlayer(xbmc.Player):
             return
 
         filepath = xbmc.getInfoLabel("Player.FilenameAndPath") or self._playing_file or None
-        name = self._resolve_chapter_name(
-            chapter_info["chapter"], filepath, chapter_info["name"])
-        parsed = self._parse(name, chapter_info["chapter"])
+        parsed = self._parse(chapter_info, filepath)
         log.debug("Manual trigger: resolved name",
                   event="manual.resolved",
-                  name=name, artist=parsed["artist"])
+                  name=parsed["raw"], artist=parsed["artist"])
         log.info("Manual trigger: showing overlay",
                  event="manual.show",
                  chapter=chapter_info["chapter"])

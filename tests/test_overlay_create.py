@@ -10,7 +10,7 @@ import xbmcgui
 
 from resources.lib import overlay
 from resources.lib.drawing import VIDEO_WINDOW
-from resources.lib.look import load_look
+from resources.lib.look import Item, Layout, Look, Margins, load_look
 from resources.lib.overlay import create_chapter_overlay
 from resources.lib.request import Request
 
@@ -215,3 +215,59 @@ def test_what_another_skin_left_behind_has_no_effect():
 def test_the_sample_is_always_drawn_by_us():
     _skin_draws()
     assert texts(create(FULL, window=xbmcgui.WindowDialog()))[1] == "Ocean"
+
+
+def _look(text, **extra):
+    item = Item("text", 0, 0, 500, 50, "ThemeAccent", text=text, size=30)
+    layout = Layout(500, 50, (item,))
+    return Look({}, {"medium": layout, "single": layout}, **extra)
+
+
+@pytest.mark.parametrize("show_label, shown", [("true", "CATCH & RELEASE"), ("false", "")])
+def test_a_look_cannot_show_a_record_label_that_the_user_hides(show_label, shown):
+    request = Request("script.example", look=_look("{label}"))
+    assert texts(create(FULL, request=request, show_label=show_label)) == [shown]
+
+
+@pytest.mark.parametrize("parsed", [FULL, _parsed(raw="Intro")])
+def test_a_look_can_show_the_chapter_number(parsed):
+    request = Request("script.example", look=_look("{number} / {total}"))
+    assert texts(create({**parsed, "number": "7", "total": "24"}, request=request)) == ["7 / 24"]
+
+
+def test_the_margins_of_a_look_are_used():
+    request = Request("script.example", position="top_left", look=_look("x", margins=Margins(5, 6, 7, 8)))
+    assert create(FULL, request=request)[0].place[:2] == (5, 7)
+
+
+def test_a_skin_gets_the_chapter_number():
+    home = xbmcgui.Window(10000)
+    home.setProperty("ChapterNotify.DrawnBySkin", "skin.estuary")
+    create({**FULL, "number": "7", "total": "24"})
+    assert (home.getProperty("ChapterNotify.Number"), home.getProperty("ChapterNotify.Total")) == ("7", "24")
+
+
+MOVIE = {**_parsed(raw="The Heist"), "name": "The Heist", "number": "5", "total": "24"}
+NAMELESS = {**_parsed(raw="Chapter 5"), "name": "", "number": "5", "total": "24"}
+
+
+@pytest.mark.parametrize("parsed, shown", [
+    (MOVIE, ["5 / 24", "The Heist"]), (NAMELESS, ["Chapter 5 / 24"]),
+    ({**FULL, "name": "Ocean", "number": "5", "total": "24"},
+     ["Track:", "Ocean", "Artist:", "FISHER", "5 / 24", "Label:", "CATCH & RELEASE"])])
+def test_the_chapter_number_shows_when_the_user_wants_it(parsed, shown):
+    assert texts(create(parsed, show_number="true")) == shown
+
+
+@pytest.mark.parametrize("parsed, shown", [(MOVIE, ["The Heist"]), (NAMELESS, ["Chapter 5"])])
+def test_the_chapter_number_is_off_unless_the_user_wants_it(parsed, shown):
+    assert texts(create(parsed)) == shown
+
+
+def test_a_skin_knows_the_name_and_the_choice_for_the_number():
+    home = xbmcgui.Window(10000)
+    home.setProperty("ChapterNotify.DrawnBySkin", "skin.estuary")
+    create(MOVIE, show_number="true")
+    assert (home.getProperty("ChapterNotify.Name"), home.getProperty("ChapterNotify.ShowNumber")) == ("The Heist", "1")
+    create(NAMELESS)
+    assert (home.getProperty("ChapterNotify.Name"), home.getProperty("ChapterNotify.ShowNumber")) == ("", "")

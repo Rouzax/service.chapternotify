@@ -10,6 +10,10 @@ which one you need depends on what you make.
 
 Both need Chapter Notify 0.9.0 or newer.
 
+![A slanted pink and orange banner with a round logo, over a festival stage](../screenshots/look-festival.jpg)
+*One of the [example looks](looks.md#examples) that you can copy, here at Kaskade's set
+at Coachella 2026.*
+
 ## Who decides what
 
 For each video, Chapter Notify picks the first of these that applies:

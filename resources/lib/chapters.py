@@ -7,6 +7,11 @@ import xbmcvfs
 
 from resources.lib import log
 
+# Some programs put the number of the chapter before the time: (05)00:25:36:868.
+_TIME = re.compile(r"(\(\d+\)\s*)?\d{1,2}(:[0-5]\d){1,2}([.,:]\d+)?\Z")
+# "Chapter 05" as discs in other languages have it.
+_CHAPTER = re.compile(r"(?:chapter|chapitre|cap[ií]tulo|capitolo|kapitel|hoofdstuk|第)\s*0*(\d+)\s*章?\Z", re.IGNORECASE)
+
 
 def get_current_chapter():
     """Get the current chapter number, total count, and name via info labels.
@@ -27,7 +32,8 @@ def get_current_chapter():
     except ValueError:
         return None
 
-    if count <= 1:
+    # Kodi gives 0 in the menu of a disc and before the first chapter.
+    if count <= 1 or not 1 <= chapter <= count:
         return None
 
     # Kodi hands strings over with surrogateescape, so a byte that is not valid
@@ -49,8 +55,27 @@ def numbered_name(chapter):
     return text.replace("{0:d}", str(chapter))
 
 
-def parse_chapter_name(name):
-    """Parse 'Artist - Track [Label]' into structured dict.
+def is_nameless(name, chapter, count):
+    """Whether a name says no more than which chapter it is.
+
+    Many files have the number or the start time as the name. A number that no
+    chapter has, such as 1984, can be a real name.
+    """
+    name = name.strip()
+    if not name or _TIME.match(name):
+        return True
+    if name.isdecimal():
+        # Python refuses to convert a text of thousands of digits.
+        digits = name.lstrip("0")
+        return len(digits) <= len(str(count)) and int(digits or "0") <= count
+    match = _CHAPTER.match(name)
+    if match:
+        return match[1] == str(chapter)
+    return re.sub(r"\b0+(?=\d)", "", name.lower()) == numbered_name(chapter).lower()
+
+
+def parse_chapter_name(name, split=True):
+    """Parse 'Artist - Track [Label]' into structured dict. Without `split` the name stays whole.
 
     Returns {"artist": str, "track": str, "label": str, "raw": str}.
     If the format doesn't match, artist/track/label may be empty and raw
@@ -63,7 +88,7 @@ def parse_chapter_name(name):
     result["raw"] = cleaned
 
     # Try to match: Artist - Track [Label]
-    match = re.match(r"^(.+?)\s+-\s+(.+?)(?:\s+\[(.+?)\])?\s*$", cleaned)
+    match = split and re.match(r"^(.+?)\s+-\s+(.+?)(?:\s+\[(.+?)\])?\s*$", cleaned)
     if match:
         result["artist"] = match.group(1).strip()
         result["track"] = match.group(2).strip()

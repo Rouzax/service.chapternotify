@@ -27,6 +27,7 @@ INTERFACE = 1
 _FRESH_SECONDS = 180
 
 POSITIONS = ("bottom_center", "bottom_left", "bottom_right", "top_center", "top_left", "top_right")
+NAMES = ("artist_track", "as_written")
 # The limits of the setting.
 _SHORTEST, _LONGEST = 3, 15
 
@@ -47,6 +48,7 @@ class Request(NamedTuple):
     duration: Optional[float] = None
     show_label: Optional[bool] = None
     look: Optional[Look] = None
+    names: Optional[str] = None
 
 
 def looks_allowed(addon) -> bool:
@@ -135,6 +137,7 @@ def _read(data: dict) -> Request:
         position=value("position", lambda given: isinstance(given, str) and given in POSITIONS),
         duration=value("duration", lambda given: _is_number(given) and _SHORTEST <= given <= _LONGEST),
         show_label=value("show_label", lambda given: isinstance(given, bool)),
+        names=value("names", lambda given: isinstance(given, str) and given in NAMES),
     )
     if data.get("look") is not None and not looks_allowed(xbmcaddon.Addon(ADDON_ID)):
         # Checked before anything is read from the folder of the add-on.

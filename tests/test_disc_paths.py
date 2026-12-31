@@ -26,4 +26,4 @@ def test_a_disc_in_the_folder_counts(playing, counts):
     addon.getSetting.side_effect = lambda key: FOLDER if key == "path1" else ""
     with patch.object(player_module, "log"), patch.object(player_module.keymap, "sync"), \
             patch.object(player_module.xbmcaddon, "Addon", return_value=addon):
-        assert ChapterPlayer()._matches_configured_path(playing) is counts
+        assert ChapterPlayer()._is_monitored(playing) is counts

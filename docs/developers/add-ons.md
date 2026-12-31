@@ -81,6 +81,7 @@ Leave out a field to follow the user's own settings.
 | `position` | `bottom_left`, `bottom_center`, `bottom_right`, `top_left`, `top_center` or `top_right` | Where the notification appears. |
 | `duration` | 3 to 15 | How many seconds it stays. |
 | `show_label` | `true` or `false` | Whether the record label shows. |
+| `names` | `artist_track` or `as_written` | *Newer than 0.9.3.* How to read the chapter names. `artist_track`: for music, `Artist - Track [Label]` is split. `as_written`: for movies and series, a name such as "Part 1 - The Beginning" stays whole. |
 | `start` | seconds | Where in the video your add-on starts playing. See below. |
 | `id` | text | For yourself, to recognise your own request. Chapter Notify does not use it. |
 
@@ -105,7 +106,8 @@ chapter_notify.play("smb://nas/Festivals/set.mkv", start=1834)
 ### How a request is used
 
 - **One request, one playback.** Write a new one for every start, also when you
-  jump within the video that is already playing.
+  jump within the video that is already playing. Only when the same file starts again
+  within five seconds does the last request still count.
 - **Within three minutes.** A request that is older when the video starts is
   dropped.
 - **Only for this file.** A request for another file stays until its video starts
@@ -129,7 +131,8 @@ to Kodi's log and carries on:
 | The look cannot be used | The rest of the request counts, with the user's normal look. |
 
 Search `kodi.log` for `[ChapterNotify]`. `Request claimed` with `look=True` means
-that your request and your look were read. With `look=False`, a line just before it says
-why: the user does not allow other looks, or something is wrong with yours. Seeing
+that your request and your look were read. With `look=False`, your
+request had no look, or a line just before it says why it was not used: the user does
+not allow other looks, or something is wrong with yours. Seeing
 nothing? Then the request was not used. Switch on **Advanced > Debug logging**: the
 line `Request is for another video` means that `file` is not exactly what you play.

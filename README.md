@@ -6,7 +6,7 @@
 
 When a new chapter starts, Chapter Notify shows its name over the video for a few seconds. Your remote keeps working while it is there.
 
-It works with every video that has chapters: movies, concerts, DJ sets, Blu-rays and DVDs. In a concert or a set you see the track, the artist and the record label. In a movie you see the name of the scene, or "Chapter 5" if the chapters have no names.
+It works with every video that has chapters: movies, concerts, DJ sets, Blu-rays and DVDs. In a concert or a set you see the track, the artist and the record label. In a movie you see the name of the scene, or "Chapter 5" if the chapters have no names. If you like, it also shows how far you are, such as "6 / 32".
 
 Use it as it is, or build it into your own work: an add-on or a skin can show the same notification in its own style.
 
@@ -22,14 +22,15 @@ Use it as it is, or build it into your own work: an add-on or a skin can show th
 
 - **See where you are** at every new chapter, when you press a button on your remote, or both.
 - **Choose how it looks:** four color themes, six positions, a slide from the top, bottom or side, or a fade, and a panel you can make see-through or leave out.
-- **Choose where it appears:** by itself only in up to three folders you pick, such as your concerts but not your series.
+- **Choose where it appears:** by itself in up to three folders you pick, such as your concerts but not your series, or in all your videos.
+- **Music and movies each in their own way:** choose per folder whether a name is split into artist and track, or stays as it is written.
 
 ### Install
 
 You need **Kodi 21 (Omega)** or newer, and videos with chapters. Many movies already have them. For festival sets, [CrateDigger](https://github.com/Rouzax/CrateDigger) can add them with the artist, track and label, and you can [add them yourself](https://rouzax.github.io/service.chapternotify/chapter-names/) to any MKV file.
 
 1. In Kodi, open **Settings > Add-ons > Search**, search for `Chapter Notify` and install it.
-2. Open its settings and choose the folder with your videos as **Library path 1**. Until you do, nothing appears by itself.
+2. Open its settings and choose the folder with your videos as **Library path 1**, or switch on **All videos**. Until you do, nothing appears by itself.
 3. Play a video from that folder.
 
 Kodi keeps it up to date. The [Rouzax Repository](https://github.com/Rouzax/repository.rouzax/releases) gets new versions first; [Get started](https://rouzax.github.io/service.chapternotify/get-started/) explains every way to install.
@@ -49,6 +50,15 @@ chapter_notify.play("smb://nas/Festivals/set.mkv")
 ```
 
 You can also choose the position, how long it stays and whether it appears by itself. This counts for that one video, which does not have to be in one of the user's folders. The user's own settings never change.
+
+**Start from an example.** Copy one of these looks and change it step by step. You may use them freely.
+
+| Cinema | Festival | Record card |
+|:---:|:---:|:---:|
+| ![A chapter number and name in the middle at the bottom, over a skyline](docs/screenshots/look-cinema.jpg) | ![A slanted pink and orange banner with a round logo, over a festival stage](docs/screenshots/look-festival.jpg) | ![A tall light card with a drawn record and a title on two lines](docs/screenshots/look-record-card.jpg) |
+| Quiet text for movies | Loud, from the edge of the screen | A card with a title on two lines |
+
+*Pictures: 28 Days Later (2002), Kaskade at Coachella 2026, Coldplay: A Head Full of Dreams (2018). These looks need a version newer than 0.9.3.* **[Make a look](https://rouzax.github.io/service.chapternotify/developers/looks/)**
 
 **You make a skin?** Say that your skin draws the notification, and show your own controls with the texts from Chapter Notify. The [example](docs/examples/skin/VideoFullScreen.xml) has the two parts to copy into your `VideoFullScreen.xml`.
 

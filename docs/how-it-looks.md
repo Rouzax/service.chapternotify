@@ -4,7 +4,8 @@ Everything on this page is in the add-on's settings, under **Display**.
 
 To see the result without starting a video, choose **OK** first to save your
 changes, open the settings again and choose **Test overlay**. The sample uses the
-saved settings, stays for six seconds and closes earlier when you press a button.
+saved settings: first a track, then a chapter of a movie. Press a button to close it
+earlier.
 
 ## Theme
 
@@ -39,6 +40,14 @@ With **Show record label** on, a third line shows the label if the chapter has
 one. With it off, the notification has two lines and is a little smaller.
 
 ![The notification without the label line](screenshots/without-label.png)
+
+## Chapter number
+
+With **Show chapter number** on, you also see which chapter it is and how many there
+are. It is off by default.
+
+![A panel with 6 / 32 and the chapter name The Neighbor](screenshots/with-number.png)
+*28 Days Later (2002)*
 
 ## Animation
 

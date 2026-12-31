@@ -75,12 +75,11 @@ def _test_overlay(waits, key_at=None):
     return dialogs[0], drawing, seen, sum(waited)
 
 
-def test_test_overlay_shows_an_example_for_six_seconds():
+def test_test_overlay_shows_a_track_and_then_a_movie_chapter():
     dialog, drawing, seen, waited = _test_overlay(waits=False)
-    assert seen == [("FISHER & AR/CO", "Ocean", "CATCH & RELEASE", True)]
-    assert 6 <= waited < 7
-    drawing.hide.assert_called_once_with()
-    drawing.remove.assert_called_once_with()
+    assert seen == [("FISHER & AR/CO", "Ocean", "CATCH & RELEASE", True), ("", "", "", True)]
+    assert 8 <= waited < 10
+    assert drawing.hide.call_count == drawing.remove.call_count == 2
     assert not dialog.shown
 
 

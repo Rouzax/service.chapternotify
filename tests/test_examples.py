@@ -7,6 +7,7 @@ import re
 import xml.etree.ElementTree as ElementTree
 from unittest.mock import MagicMock, patch
 
+import pytest
 import xbmcgui
 
 from resources.lib import request as request_module
@@ -29,6 +30,12 @@ def _add_on():
 
 def test_the_look_can_be_used():
     assert set(load_look(LOOK).layouts) == {"full", "medium", "single"}
+
+
+@pytest.mark.parametrize("name", ["cinema", "festival", "record-card"])
+def test_the_other_looks_can_be_used(name):
+    look = load_look(os.path.join(EXAMPLES, "looks", name))
+    assert set(look.layouts) == {"medium", "single"}
 
 
 def test_the_request_is_claimed_without_a_warning():
@@ -65,7 +72,8 @@ def test_only_the_own_request_is_taken_back():
 
 def test_the_skin_example_uses_published_names_only():
     # In the fullscreen video window Kodi hides whatever has no id.
-    assert all(control.get("id") for control in ElementTree.parse(SKIN).iter("control"))
+    ids = [control.get("id") for control in ElementTree.parse(SKIN).iter("control")]
+    assert all(ids) and len(ids) == len(set(ids))
     with open(SKIN, encoding="utf-8") as file:
         used = set(re.findall(r"ChapterNotify\.(\w+)", file.read()))
     assert used - {DRAWN_BY_SKIN.partition(".")[2]} <= set(NAMES)
