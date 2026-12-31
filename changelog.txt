@@ -1,6 +1,20 @@
 Chapter Notify Changelog
 ========================
 
+v0.9.3 (2026-12-31)
+--------------------------
+New Features:
+  - Added the animation style "Slide from the side" (value 2 of the setting
+    "animation"). The notification comes from the left or right edge and
+    leaves the same way. In a center position, which is at no side, it comes
+    from the top or bottom. The default is still "Slide".
+  - A look can choose where a slide comes from with the optional "slide_from"
+    in look.json: "top_or_bottom" or "side". Without it the user's setting
+    decides, and it never replaces a fade.
+  - Added the Home property ChapterNotify.SlideFrom for skins that draw the
+    notification themselves: top, bottom, left or right, and empty with a
+    fade. Interface 1 stays the same; this is an addition.
+
 v0.9.2 (2026-12-30)
 --------------------------
 Breaking Changes:
