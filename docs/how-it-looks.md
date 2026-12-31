@@ -45,7 +45,8 @@ one. With it off, the notification has two lines and is a little smaller.
 - **Slide** (default) moves the notification in from the top or bottom of the
   screen, whichever is nearest.
 - **Slide from the side** moves it in from the left or right edge. In a center
-  position it comes from the top or bottom.
+  position it comes from the top or bottom. Versions up to 0.9.2 do not have this
+  choice yet.
 - **Fade** makes it appear and disappear in place.
 
 With both slides it leaves the way it came.
@@ -55,7 +56,8 @@ With both slides it leaves the way it came.
 An add-on that starts a video can show the notification in its own style for that
 video, and choose the position, how long it stays and
 [whether it comes by itself](when-it-appears.md). Your settings do not change:
-every other video looks as you set it. To keep add-ons from changing the style,
+every other video looks as you set it. The style can also choose where a slide comes
+from, but if you chose Fade, it still fades. To keep add-ons from changing the style,
 switch off **Allow add-ons to change the look**.
 
 A skin can also draw the notification itself. It then decides how it looks.
