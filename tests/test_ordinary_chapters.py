@@ -96,7 +96,7 @@ def test_the_most_specific_folder_decides(make, settings):
     assert _parsed(player, MUSIC + "a.mkv")["artist"] == "Part 1"
 
 
-@pytest.mark.parametrize("name", ["9" * 5000, "99:99", "12:75", "1:60:00"])
+@pytest.mark.parametrize("name", ["9" * 500, "99:99", "12:75", "1:60:00"])
 def test_a_number_or_time_that_cannot_be_one_is_a_name(make, name):
     assert _parsed(make(), MOVIES + "a.mkv", name)["raw"] == name
 

@@ -321,3 +321,21 @@ def test_a_name_that_says_no_more_than_the_number(name, says_nothing):
 @pytest.mark.parametrize("name", ["Part 1 - The Beginning", "Earth - Air - Fire", "Part 1 - Interview [Director]"])
 def test_a_name_can_stay_as_it_is_written(name):
     assert parse_chapter_name("en:" + name, split=False) == {"artist": "", "track": "", "label": "", "raw": name}
+
+
+@pytest.mark.parametrize("split", [True, False])
+def test_a_very_long_name_is_cut_before_the_patterns_read_it(split):
+    """On a name made for it, a pattern can hold up the service, and Kodi's exit, for minutes."""
+    parsed = parse_chapter_name("en: Chapter " + "0" * 1000 + "x", split)
+    assert parsed["raw"] == "Chapter " + "0" * 492
+
+
+def test_a_long_real_name_stays_whole():
+    name = "Artist - " + "Track " * 60 + "[Label]"
+    parsed = parse_chapter_name(name)
+    assert parsed["raw"] == name
+    assert parsed["label"] == "Label"
+
+
+def test_a_number_too_long_for_python_to_convert_is_a_name():
+    assert is_nameless("9" * 5000, 5, 10) is False

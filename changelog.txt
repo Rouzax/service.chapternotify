@@ -1,6 +1,15 @@
 Chapter Notify Changelog
 ========================
 
+v0.9.5 (2027-01-01)
+--------------------------
+Bug Fixes:
+  - Fixed: a chapter name made for it, such as "Chapter " with 100,000 zeros
+    and a letter, could keep the service busy for minutes, and Kodi could not
+    exit until it was done. The patterns that read a name get very slow on
+    such a text, so parse_chapter_name now cuts a name to 500 characters
+    first.
+
 v0.9.4 (2026-12-31)
 --------------------------
 New Features:

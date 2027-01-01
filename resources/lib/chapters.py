@@ -12,6 +12,10 @@ _TIME = re.compile(r"(\(\d+\)\s*)?\d{1,2}(:[0-5]\d){1,2}([.,:]\d+)?\Z")
 # "Chapter 05" as discs in other languages have it.
 _CHAPTER = re.compile(r"(?:chapter|chapitre|cap[ií]tulo|capitolo|kapitel|hoofdstuk|第)\s*0*(\d+)\s*章?\Z", re.IGNORECASE)
 
+# Far longer than a real name. On a longer text the patterns for names get very
+# slow, and Python cannot be stopped during a match, so Kodi's exit would wait.
+_LONGEST_NAME = 500
+
 
 def get_current_chapter():
     """Get the current chapter number, total count, and name via info labels.
@@ -84,7 +88,7 @@ def parse_chapter_name(name, split=True):
     result = {"artist": "", "track": "", "label": "", "raw": name}
 
     # Strip leading language tag like "en:" if present
-    cleaned = re.sub(r"^[a-z]{2}:", "", name).strip()
+    cleaned = re.sub(r"^[a-z]{2}:", "", name).strip()[:_LONGEST_NAME]
     result["raw"] = cleaned
 
     # Try to match: Artist - Track [Label]
