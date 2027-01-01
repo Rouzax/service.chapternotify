@@ -339,3 +339,17 @@ def test_a_long_real_name_stays_whole():
 
 def test_a_number_too_long_for_python_to_convert_is_a_name():
     assert is_nameless("9" * 5000, 5, 10) is False
+
+
+def test_whitespace_in_a_name_becomes_single_spaces():
+    """With a line break and long runs of spaces, even a name of 499 characters can take minutes."""
+    name = "a" + " " * 122 + "-" + " " * 250 + "[" + "]" * 122 + "\nx"
+    parsed = parse_chapter_name(name)
+    assert parsed["artist"] == "a"
+    assert parsed["track"] == parsed["raw"][4:] == "[" + "]" * 122 + " x"
+
+
+def test_a_line_break_in_a_name_does_not_hide_the_artist():
+    parsed = parse_chapter_name("FISHER & AR/CO  -  Ocean\n[CATCH & RELEASE]")
+    assert parsed["raw"] == "FISHER & AR/CO - Ocean [CATCH & RELEASE]"
+    assert (parsed["artist"], parsed["track"], parsed["label"]) == ("FISHER & AR/CO", "Ocean", "CATCH & RELEASE")

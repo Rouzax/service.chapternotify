@@ -89,6 +89,9 @@ def parse_chapter_name(name, split=True):
 
     # Strip leading language tag like "en:" if present
     cleaned = re.sub(r"^[a-z]{2}:", "", name).strip()[:_LONGEST_NAME]
+    # A line break or a long run of spaces makes the pattern below try every way
+    # to split the name, which takes long even within the limit.
+    cleaned = " ".join(cleaned.split())
     result["raw"] = cleaned
 
     # Try to match: Artist - Track [Label]

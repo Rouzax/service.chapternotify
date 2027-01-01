@@ -1,6 +1,16 @@
 Chapter Notify Changelog
 ========================
 
+v0.9.6 (2027-01-01)
+--------------------------
+Bug Fixes:
+  - Fixed: a name within the 500 characters of 0.9.5 could still keep the
+    service busy, and Kodi's exit waiting, when it held a line break and long
+    runs of spaces: 24 seconds for one of 499 characters on a PC. Without a
+    match, the "Artist - Track" pattern tries every way to split the spaces.
+    parse_chapter_name now turns every run of whitespace into one space.
+  - Fixed: a name with a line break was not split into artist and track.
+
 v0.9.5 (2027-01-01)
 --------------------------
 Bug Fixes:
